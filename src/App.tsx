@@ -8,6 +8,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { ScrollToTop } from "./site/ScrollToTop";
 import { NotFound } from "./site/NotFound";
 import { setNavigator } from "./lib/navigation";
+import { CookieBanner } from "./site/CookieBanner";
 
 // Each page is loaded when it is first opened, so the home page does not download the rest.
 const Home = lazy(() => import("./pages/Home/Home"));
@@ -70,6 +71,7 @@ function AppRoutes() {
 	return (
 		<BrowserRouter>
 			<NavigationBridge />
+			<CookieBanner />
 			<ScrollToTop />
 			<Suspense fallback={<PageLoader />}>
 				<Routes>

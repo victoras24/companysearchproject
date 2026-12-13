@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<!-- Google tag (gtag.js) -->
-		<script
-			async
-			src="https://www.googletagmanager.com/gtag/js?id=G-YJFV1TS6W7"
-		></script>
+		<!-- Google tag: queued here, but gtag.js loads only after the visitor accepts cookies (src/lib/consent.ts). -->
 		<script>
 			window.dataLayer = window.dataLayer || [];
 			function gtag() {
 				dataLayer.push(arguments);
 			}
+			gtag("consent", "default", {
+				analytics_storage: "denied",
+				ad_storage: "denied",
+				ad_user_data: "denied",
+				ad_personalization: "denied",
+			});
 			gtag("js", new Date());
 
 			gtag("config", "G-YJFV1TS6W7");

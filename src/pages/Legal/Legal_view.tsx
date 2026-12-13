@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { useEffect, type ReactNode } from "react";
+import { Link, useLocation } from "react-router";
+import { CookieSettingsLink } from "@/site/CookieBanner";
 import { Reveal, Rise } from "@/site/motion";
 import { SitePage } from "@/site/SitePage";
 import { eyebrow, primaryPill } from "@/site/ui";
@@ -9,11 +10,12 @@ export type LegalDoc = "disclaimer" | "terms";
 const DOCS: Record<LegalDoc, { title: string; lede: string; toc: Array<[string, string]> }> = {
 	disclaimer: {
 		title: "Disclaimer",
-		lede: "Where our data comes from, how current it is, and what to do if something looks wrong.",
+		lede: "Where our data comes from, how current it is, what to do if something looks wrong, and how we use cookies.",
 		toc: [
 			["d1", "Removal requests"],
 			["d2", "How current the data is"],
 			["d3", "Checking accuracy"],
+			["cookies", "Cookies"],
 		],
 	},
 	terms: {
@@ -31,7 +33,7 @@ const DOCS: Record<LegalDoc, { title: string; lede: string; toc: Array<[string, 
 	},
 };
 
-const LAST_UPDATED = "1 October 2026";
+const LAST_UPDATED = "13 December 2026";
 
 const h2 = "m-0 font-display text-[24px] font-semibold tracking-[-0.02em]";
 const first = "mt-3.5 mb-0 text-[16px] leading-[1.65] text-text2";
@@ -116,7 +118,80 @@ function Disclaimer() {
 					business hours.
 				</div>
 			</Section>
+			<Divider />
+			<Cookies />
 		</>
+	);
+}
+
+const cookieRow = "grid grid-cols-1 gap-1 border-t border-divider py-3 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4";
+
+function CookieTable({ rows }: { rows: Array<[string, string]> }) {
+	return (
+		<div className="mt-3.5 border-b border-divider">
+			{rows.map(([name, use]) => (
+				<div key={name} className={cookieRow}>
+					<div className="font-mono text-[13px] break-all text-ink">{name}</div>
+					<div className="text-[14.5px] leading-[1.5] text-text2">{use}</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
+const h3 = "mt-6 mb-0 text-[17px] font-semibold";
+
+function Cookies() {
+	return (
+		<Section id="cookies" title="Cookies and similar storage">
+			<p className={first}>
+				Cookies and browser storage are small pieces of data a website keeps on your device. Some are needed for the
+				site to work; others help us understand how the site is used, and are set only if you allow them.
+			</p>
+			<h3 className={h3}>Essential</h3>
+			<p className={next}>
+				These are always on, because the site can't work without them. They stay on your device and aren't used to
+				track you.
+			</p>
+			<CookieTable
+				rows={[
+					["sb-…-auth-token", "Keeps you signed in to your account."],
+					["user_cart_items", "Remembers the reports in your cart."],
+					["cookie-consent", "Remembers your cookie choice, for up to 12 months."],
+					["vite-ui-theme", "Remembers whether you chose the light or dark theme."],
+					["sidebar_state", "Remembers whether the web app's sidebar is open (a cookie, kept 7 days)."],
+					["Recent searches", "Lists your recent searches in the web app."],
+				]}
+			/>
+			<h3 className={h3}>Analytics (optional)</h3>
+			<p className={next}>
+				With your permission, we use Google Analytics to count visits and see which pages are used, so we can improve
+				the site. Google Analytics does not load at all until you accept. The data is processed by Google; see
+				Google's{" "}
+				<a
+					href="https://policies.google.com/privacy"
+					target="_blank"
+					rel="noreferrer"
+					className="text-primary-text underline hover:text-deep"
+				>
+					privacy policy
+				</a>
+				.
+			</p>
+			<CookieTable
+				rows={[
+					["_ga", "Tells one visitor apart from another. Kept for up to 2 years."],
+					["_ga_<id>", "Keeps track of the current visit. Kept for up to 2 years."],
+				]}
+			/>
+			<h3 className={h3}>Your choice</h3>
+			<p className={next}>
+				When you first visit, we ask whether you accept analytics cookies. You can change your mind at any time: if you
+				withdraw consent, we turn analytics off and delete its cookies. You can also block or delete cookies in your
+				browser's settings. Payments are handled on Stripe's own pages, under Stripe's cookie policy.
+			</p>
+			<CookieSettingsLink className={`${primaryPill} mt-5 px-5 py-3 text-[15px]`} />
+		</Section>
 	);
 }
 
@@ -253,6 +328,12 @@ const switchLink = (on: boolean) =>
 /** The disclaimer and the terms of service: one layout, each at its own address. */
 export default function LegalPage({ doc }: { doc: LegalDoc }) {
 	const { title, lede, toc } = DOCS[doc];
+	const { hash } = useLocation();
+
+	// A link such as /legal-disclaimer#cookies opens at that section.
+	useEffect(() => {
+		if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+	}, [hash, doc]);
 
 	const goTo = (id: string) => {
 		const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

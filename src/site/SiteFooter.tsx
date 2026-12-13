@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Reveal } from "./motion";
+import { CookieSettingsLink } from "./CookieBanner";
 
 const year = new Date().getFullYear();
 
@@ -13,6 +14,7 @@ export function SiteFooter() {
 					<Link to="/blog" className="hover:text-ink">Blog</Link>
 					<Link to="/legal-disclaimer" className="hover:text-ink">Disclaimer</Link>
 					<Link to="/terms" className="hover:text-ink">Terms</Link>
+					<CookieSettingsLink className="hover:text-ink" />
 				</div>
 			</div>
 		</footer>
@@ -59,6 +61,7 @@ export function HomeFooter() {
 						<div className={heading}>Legal</div>
 						<Link to="/legal-disclaimer" className={link}>Disclaimer</Link>
 						<Link to="/terms" className={link}>Terms</Link>
+						<CookieSettingsLink className={link} />
 					</div>
 				</div>
 				<div className="mt-11 flex flex-wrap justify-between gap-3 border-t border-divider pt-5 text-[13px] text-muted-foreground">
