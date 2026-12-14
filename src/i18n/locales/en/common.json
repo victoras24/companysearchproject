@@ -1,0 +1,53 @@
+{
+	"meta": {
+		"title": "Cyprus Company Search | Find Cyprus Companies & Directors",
+		"description": "Search and access Cyprus company information quickly and easily. Updated and official company data for professionals."
+	},
+	"language": {
+		"label": "Language",
+		"choose": "Choose language"
+	},
+	"nav": {
+		"search": "Search",
+		"app": "Web app",
+		"reports": "Reports",
+		"plans": "Plans",
+		"blog": "Blog",
+		"cart": "Cart",
+		"logIn": "Log in",
+		"signUp": "Create free account",
+		"openApp": "Open web app",
+		"menu": "Menu",
+		"appearance": "Appearance"
+	},
+	"theme": {
+		"toLight": "Switch to light mode",
+		"toDark": "Switch to dark mode"
+	},
+	"footer": {
+		"source": "Data sourced from the official Cyprus government registry",
+		"tagline": "Cyprus company intelligence and business research.",
+		"website": "Website",
+		"companySearch": "Company search",
+		"webApp": "Web app",
+		"favourites": "Favourites",
+		"organiser": "Organiser",
+		"tracking": "Tracking",
+		"legal": "Legal",
+		"disclaimer": "Disclaimer",
+		"terms": "Terms"
+	},
+	"cookies": {
+		"label": "Cookie consent",
+		"text": "We use essential storage to keep you signed in and remember your cart. With your permission, we also use Google Analytics cookies to understand how the site is used. You can change this any time from \"Cookie settings\" in the footer.",
+		"policy": "Cookie policy",
+		"reject": "Reject",
+		"accept": "Accept",
+		"settings": "Cookie settings"
+	},
+	"notFound": {
+		"title": "Page not found",
+		"text": "The page you're looking for doesn't exist.",
+		"action": "Search companies"
+	}
+}

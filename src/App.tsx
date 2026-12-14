@@ -9,6 +9,8 @@ import { ScrollToTop } from "./site/ScrollToTop";
 import { NotFound } from "./site/NotFound";
 import { setNavigator } from "./lib/navigation";
 import { CookieBanner } from "./site/CookieBanner";
+import { basenameOf, useLanguage } from "./i18n";
+import { LanguageHead } from "./i18n/LanguageHead";
 
 // Each page is loaded when it is first opened, so the home page does not download the rest.
 const Home = lazy(() => import("./pages/Home/Home"));
@@ -68,8 +70,11 @@ function MovedTo({ to }: { to: string }) {
 }
 
 function AppRoutes() {
+	// Greek and Russian pages live under /el and /ru; inside the router every address is the English one.
+	const language = useLanguage();
 	return (
-		<BrowserRouter>
+		<BrowserRouter basename={basenameOf(language)}>
+			<LanguageHead />
 			<NavigationBridge />
 			<CookieBanner />
 			<ScrollToTop />

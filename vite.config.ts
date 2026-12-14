@@ -41,6 +41,7 @@ export default defineConfig({
 					if (/node_modules\/(react|react-dom|scheduler|react-router)\//.test(id)) return "react";
 					if (id.includes("node_modules/@supabase/")) return "supabase";
 					if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return "motion";
+					if (/node_modules\/(i18next|react-i18next|i18next-resources-to-backend)\//.test(id)) return "i18n";
 				},
 			},
 		},

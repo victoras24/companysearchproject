@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { observer } from "mobx-react";
+import { Trans, useTranslation } from "react-i18next";
 import { useReducedMotion } from "framer-motion";
 import { Search as SearchIcon, X } from "lucide-react";
 import type { ICompany, IOfficials } from "@/gEntities";
@@ -42,6 +43,7 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 	const mobile = useMediaQuery("(max-width: 767px)");
 	const navigate = useNavigate();
 	const cart = useCartStore();
+	const { t } = useTranslation("home");
 
 	const [intro, setIntro] = useState(still ? INTRO_AT_MS.length : 0);
 	const [sweep, setSweep] = useState(false);
@@ -97,10 +99,10 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 
 	const placeholder =
 		typed && !paused.current
-			? `Try “${typed}”`
+			? t("hero.tryExample", { example: typed })
 			: mobile
-				? "Company or official"
-				: "Company name or official";
+				? t("hero.placeholderShort")
+				: t("hero.placeholder");
 
 	const cueOn = shown(5) && !scrolled && !hasText;
 
@@ -141,7 +143,7 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 						<StatusBadge organisation={company} />
 					</div>
 					<div className="mt-1 text-[12.5px] text-muted-foreground">
-						<span className="font-mono">Reg No {company.registrationNo}</span>
+						<span className="font-mono">{t("hero.regNo", { number: company.registrationNo })}</span>
 						{sector && <span> · {sector}</span>}
 					</div>
 					{line && <div className="mt-0.5 text-[13px] text-muted-foreground">{line}</div>}
@@ -158,7 +160,7 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 							}}
 							className={`${cartPill(inCart)} h-[38px] px-3.5 text-[13.5px]`}
 						>
-							{inCart ? "In cart ✓" : "Add report"}
+							{inCart ? t("hero.inCart") : t("hero.addReport")}
 						</button>
 					)}
 				</div>
@@ -173,7 +175,7 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 			className="flex items-center gap-3.5 rounded-[14px] px-3 py-3.5 text-ink hover:bg-hover"
 		>
 			<div className="min-w-0 flex-1 text-[15.5px] font-semibold">{official.personOrOrganisationName}</div>
-			<span className="text-[13.5px] font-semibold whitespace-nowrap text-primary-text">View companies →</span>
+			<span className="text-[13.5px] font-semibold whitespace-nowrap text-primary-text">{t("hero.viewCompanies")}</span>
 		</Link>
 	);
 
@@ -186,17 +188,17 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 			case "idle":
 				return null;
 			case "too-short":
-				return note("Enter at least 3 characters.");
+				return note(t("hero.tooShort"));
 			case "loading":
-				return note("Searching…");
+				return note(t("hero.searching"));
 			case "empty":
-				return note(`No results found for "${view.query}". Try a different search term or adjust your filters.`);
+				return note(t("hero.empty", { query: view.query }));
 			case "error":
 				return note(
 					<>
-						Something went wrong while searching.{" "}
+						{t("hero.error")}{" "}
 						<button type="button" onClick={() => session.retry()} className="cursor-pointer font-semibold text-primary-text">
-							Try again
+							{t("hero.retry")}
 						</button>
 					</>
 				);
@@ -206,7 +208,7 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 						{view.entityType === "organisation" ? view.items.map(organisationRow) : view.items.map(officialRow)}
 						{view.entityType === "official" && view.truncated && (
 							<p className="px-4 py-3 text-center text-[13px] text-muted-foreground">
-								Showing the first {view.items.length} matches; refine your search.
+								{t("hero.truncated", { count: view.items.length })}
 							</p>
 						)}
 						{view.pager && (
@@ -233,15 +235,13 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 				className="m-0 max-w-[900px] font-display text-[clamp(36px,7vw,84px)] leading-[1.02] font-semibold tracking-[-0.035em]"
 				style={enter(1, 28)}
 			>
-				Find any company
-				<br />
-				in Cyprus.
+				<Trans t={t} i18nKey="hero.title" components={{ br: <br /> }} />
 			</h1>
 			<p
 				className="mt-[22px] mb-0 max-w-[560px] text-[19px] leading-normal text-pretty text-muted-foreground"
 				style={enter(2, 22)}
 			>
-				Search by company name or official. Buy the Full Company Report as a guest.
+				{t("hero.lead")}
 			</p>
 
 			<div
@@ -296,13 +296,13 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 								onFocus={() => setFocused(true)}
 								onBlur={() => setFocused(false)}
 								enterKeyHint="search"
-								aria-label="Search companies and officials"
+								aria-label={t("hero.inputLabel")}
 								placeholder={placeholder}
 								className="min-w-0 flex-1 border-0 bg-transparent py-3 text-[16px] text-ink outline-none placeholder:text-faint md:text-[18px]"
 							/>
 							<button
 								type="button"
-								aria-label="Clear search"
+								aria-label={t("hero.clear")}
 								onClick={() => session.clearQuery()}
 								className={`mr-1 size-8 flex-none cursor-pointer place-items-center rounded-full bg-field text-muted-foreground md:hidden ${draft ? "grid" : "hidden"}`}
 							>
@@ -317,7 +317,7 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 									transition: "background .4s, box-shadow .4s",
 								}}
 							>
-								Search
+								{t("hero.submit")}
 							</button>
 						</div>
 					</div>
@@ -328,10 +328,10 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 						<div className="flex flex-wrap items-center gap-2.5 border-b border-divider p-3">
 							<div className="flex flex-none gap-0.5 rounded-full bg-divider p-[3px]">
 								<button type="button" onClick={() => session.selectEntityType("organisation")} className={tab(!isOfficial)}>
-									Companies
+									{t("hero.companies")}
 								</button>
 								<button type="button" onClick={() => session.selectEntityType("official")} className={tab(isOfficial)}>
-									Officials
+									{t("hero.officials")}
 								</button>
 							</div>
 							{/* Officials have no status or sector, so the filters slide away for them. */}
@@ -362,7 +362,7 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 				className="mt-[22px] flex max-w-full flex-nowrap items-center justify-center gap-1.5 text-[13px] whitespace-nowrap text-muted-foreground"
 				style={enter(4, 14)}
 			>
-				<span>Try</span>
+				<span>{t("hero.try")}</span>
 				{CHIPS.map((example) => (
 					<button
 						key={example}
@@ -378,7 +378,7 @@ export const HeroSearch = observer(({ session, scrolled, onCue }: Props) => {
 			{!scrolled && (
 				<button
 					type="button"
-					aria-label="Scroll down"
+					aria-label={t("hero.scrollDown")}
 					onClick={onCue}
 					className="absolute bottom-[clamp(20px,4vh,36px)] left-1/2 cursor-pointer"
 					style={{

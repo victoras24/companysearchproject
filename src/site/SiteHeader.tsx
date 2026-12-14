@@ -1,22 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 import { auth } from "@/auth";
 import { useCartStore } from "@/context/CartStore";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export type NavId = "search" | "app" | "reports" | "plans";
 
 /** A page of its own in the navigation, beside the sections of the home page. */
 type PageId = "blog";
 
-const NAV: Array<{ id: NavId; label: string } | { id: PageId; label: string; to: string }> = [
-	{ id: "search", label: "Search" },
-	{ id: "app", label: "Web app" },
-	{ id: "reports", label: "Reports" },
-	{ id: "plans", label: "Plans" },
-	{ id: "blog", label: "Blog", to: "/blog" },
+const NAV: Array<{ id: NavId } | { id: PageId; to: string }> = [
+	{ id: "search" },
+	{ id: "app" },
+	{ id: "reports" },
+	{ id: "plans" },
+	{ id: "blog", to: "/blog" },
 ];
 
 /** Where the web app starts for a signed-in user. */
@@ -36,6 +38,7 @@ const SPRING = "cubic-bezier(.34,1.56,.64,1)";
 /** The website's sticky header. */
 export const SiteHeader = observer(({ current = null, onNavigate, only }: Props) => {
 	const cart = useCartStore();
+	const { t } = useTranslation();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [hovered, setHovered] = useState<NavId | PageId | null>(null);
 	const [pressed, setPressed] = useState<NavId | null>(null);
@@ -86,7 +89,7 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 				to="/cart"
 				className={`inline-flex items-center gap-2 bg-tint font-semibold leading-none text-primary-text ${shape}`}
 			>
-				Cart
+				{t("nav.cart")}
 				<span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[12px] text-white">
 					{cart.itemCount}
 				</span>
@@ -119,7 +122,7 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 									transition: `left .5s ${SPRING}, width .5s ${SPRING}, opacity .3s ease`,
 								}}
 							/>
-							{NAV.map(({ id, label, ...page }) => (
+							{NAV.map(({ id, ...page }) => (
 								<Link
 									key={id}
 									to={"to" in page ? page.to : `/#${id}`}
@@ -130,7 +133,7 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 										active === id ? "font-semibold text-ink" : "text-text2"
 									}`}
 								>
-									{label}
+									{t(`nav.${id}`)}
 								</Link>
 							))}
 						</nav>
@@ -140,13 +143,13 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 							{signedOut && (
 								<>
 									<Link to="/login" className="inline-flex items-center px-3.5 py-2.5 text-[14.5px] leading-none text-ink">
-										Log in
+										{t("nav.logIn")}
 									</Link>
 									<Link
 										to="/signup"
 										className="inline-flex items-center rounded-full bg-primary px-[18px] py-2.5 text-[14.5px] leading-none font-semibold whitespace-nowrap text-white transition-colors hover:bg-primary-hover"
 									>
-										Create free account
+										{t("nav.signUp")}
 									</Link>
 								</>
 							)}
@@ -155,7 +158,7 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 									to={APP_HOME}
 									className="inline-flex items-center rounded-full bg-primary px-[18px] py-2.5 text-[14.5px] leading-none font-semibold whitespace-nowrap text-white transition-colors hover:bg-primary-hover"
 								>
-									Open web app
+									{t("nav.openApp")}
 								</Link>
 							)}
 							{checking && (
@@ -170,12 +173,13 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 				)}
 
 				{/* A phone's header has no room for it beside the cart and the menu button: it is in the menu there. */}
+				<LanguageSwitcher className={only ? "" : "max-md:hidden"} />
 				<ThemeToggle className={only ? "" : "max-md:hidden"} />
 
 				{!only && (
 					<button
 						type="button"
-						aria-label="Menu"
+						aria-label={t("nav.menu")}
 						aria-expanded={menuOpen}
 						onClick={() => setMenuOpen((open) => !open)}
 						className="flex size-11 flex-none cursor-pointer flex-col items-center justify-center gap-[5px] rounded-xl border border-border bg-transparent md:hidden"
@@ -202,13 +206,17 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 							className="flex flex-col px-5 pt-1 pb-5 font-display text-[18px] font-medium transition-[opacity,transform] duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)]"
 							style={{ opacity: menuOpen ? 1 : 0, transform: menuOpen ? "none" : "translateY(-8px)" }}
 						>
-							{NAV.map(({ id, label, ...page }) => (
+							{NAV.map(({ id, ...page }) => (
 								<Link key={id} to={"to" in page ? page.to : `/#${id}`} onClick={follow(id)} className="border-b border-border py-3.5 text-ink">
-									{label}
+									{t(`nav.${id}`)}
 								</Link>
 							))}
 							<div className="flex items-center justify-between border-b border-border py-2.5 text-ink">
-								Appearance
+								{t("language.label")}
+								<LanguageSwitcher inline />
+							</div>
+							<div className="flex items-center justify-between border-b border-border py-2.5 text-ink">
+								{t("nav.appearance")}
 								<ThemeToggle />
 							</div>
 							<div className="mt-4 flex gap-2 font-sans text-[14px] font-semibold">
@@ -218,13 +226,13 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 											to="/login"
 											className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-border px-3.5 py-[11px] text-center leading-[1.2] text-ink"
 										>
-											Log in
+											{t("nav.logIn")}
 										</Link>
 										<Link
 											to="/signup"
 											className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary px-3.5 py-[11px] text-center leading-[1.2] text-white"
 										>
-											Create free account
+											{t("nav.signUp")}
 										</Link>
 									</>
 								)}
@@ -233,7 +241,7 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 										to={APP_HOME}
 										className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary px-3.5 py-[11px] text-center leading-[1.2] text-white"
 									>
-										Open web app
+										{t("nav.openApp")}
 									</Link>
 								)}
 								{checking && (
@@ -250,9 +258,10 @@ export const SiteHeader = observer(({ current = null, onNavigate, only }: Props)
 
 /** Holds the place of the account links while it is not known yet whether someone is signed in. */
 function Placeholder({ className }: { className: string }) {
+	const { t } = useTranslation();
 	return (
 		<span aria-hidden className={`bg-tint text-transparent select-none motion-safe:animate-pulse ${className}`}>
-			Open web app
+			{t("nav.openApp")}
 		</span>
 	);
 }

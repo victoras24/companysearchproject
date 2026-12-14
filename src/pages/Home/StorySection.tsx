@@ -1,25 +1,18 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Reveal } from "@/site/motion";
 import { useMediaQuery } from "@/site/useMediaQuery";
 import { eyebrow } from "@/site/ui";
 
-const STEPS = [
-	["Search the full registry", "By company name or official."],
-	["Save what matters", "One click keeps a company, and its full profile, in your account."],
-	["Group into portfolios", "Organise by client, deal or watchlist. A company can sit in any number of groups."],
-	["Track every change", "Filings, officials, status, registered address and name, checked every night."],
-	["Hear about it first", "An email when something changes. Never about what was already there."],
-] as const;
+const STEPS = ["search", "save", "group", "track", "alert"] as const;
 
 // The picture of the web app beside the steps. Its companies are made up.
 const ROWS = [
-	["Aegean Shipping Holdings Ltd", "HE 412873", "Limassol"],
-	["Kyrenia Marine Shipping Ltd", "HE 287455", "Larnaca"],
-	["Paphos Bay Logistics Ltd", "HE 356920", "Paphos"],
-	["Mesogeios Shipping & Trading Ltd", "HE 301447", "Limassol"],
+	["Aegean Shipping Holdings Ltd", "HE 412873", "limassol"],
+	["Kyrenia Marine Shipping Ltd", "HE 287455", "larnaca"],
+	["Paphos Bay Logistics Ltd", "HE 356920", "paphos"],
+	["Mesogeios Shipping & Trading Ltd", "HE 301447", "limassol"],
 ] as const;
-
-const GROUP_NAME = "Shipping watchlist";
 // Each company and the moment of the group scene at which it joins the new group.
 const GROUPED = [
 	["Aegean Shipping Holdings Ltd", "HE 412873", "#15803D", 3],
@@ -35,6 +28,8 @@ const scene = "absolute inset-x-0 top-[50px] bottom-0 p-[22px] transition-[opaci
  */
 export function StorySection() {
 	const ref = useRef<HTMLElement>(null);
+	const { t } = useTranslation("home");
+	const groupName = t("story.groupName");
 	const mobile = useMediaQuery("(max-width: 767px)");
 	const [step, setStep] = useState(0);
 	// The group scene plays through seven moments, typing the new group's name on the way.
@@ -68,13 +63,13 @@ export function StorySection() {
 		const at = (ms: number, run: () => void) => timers.push(setTimeout(run, ms));
 		at(250, () => setMoment(1));
 		at(550, () => setMoment(2));
-		for (let i = 1; i <= GROUP_NAME.length; i++) at(700 + i * 45, () => setTyped(i));
+		for (let i = 1; i <= groupName.length; i++) at(700 + i * 45, () => setTyped(i));
 		at(1700, () => setMoment(3));
 		at(2400, () => setMoment(4));
 		at(3000, () => setMoment(5));
 		at(3700, () => setMoment(6));
 		return () => timers.forEach(clearTimeout);
-	}, [inGroups]);
+	}, [inGroups, groupName]);
 
 	const goTo = (index: number) => {
 		const el = ref.current;
@@ -93,14 +88,14 @@ export function StorySection() {
 			<div className="sticky top-0 flex h-screen items-center">
 				<div className="mx-auto grid w-full max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] items-center gap-6 px-[clamp(16px,4vw,28px)] pt-[60px] md:gap-16">
 					<Reveal>
-						<div className={`${eyebrow} text-[13.5px]`}>The web app · free account</div>
+						<div className={`${eyebrow} text-[13.5px]`}>{t("story.eyebrow")}</div>
 						<h2 className="mt-3.5 mb-10 font-display text-[clamp(34px,4.4vw,54px)] leading-[1.04] font-semibold tracking-[-0.03em] text-balance">
-							From search to signal.
+							{t("story.title")}
 						</h2>
 						<div className="flex flex-col gap-[22px]">
-							{STEPS.map(([title, body], i) => (
+							{STEPS.map((id, i) => (
 								<button
-									key={title}
+									key={id}
 									type="button"
 									onClick={() => goTo(i)}
 									className={`cursor-pointer gap-[18px] text-left transition-opacity duration-500 ${i === step ? "flex" : "hidden md:flex"}`}
@@ -108,8 +103,8 @@ export function StorySection() {
 								>
 									<span className="pt-[5px] font-mono text-[13px] text-primary-text">0{i + 1}</span>
 									<span>
-										<span className="block font-display text-[22px] font-semibold">{title}</span>
-										<span className="mt-1 block max-w-[400px] text-[16px] leading-normal text-muted-foreground">{body}</span>
+										<span className="block font-display text-[22px] font-semibold">{t(`story.steps.${id}.title`)}</span>
+										<span className="mt-1 block max-w-[400px] text-[16px] leading-normal text-muted-foreground">{t(`story.steps.${id}.body`)}</span>
 									</span>
 								</button>
 							))}
@@ -140,7 +135,7 @@ export function StorySection() {
 									<span className="size-3 rounded-full border-2 border-[#8A9A93]" />
 									<span className="text-[15px]">shipping</span>
 									<span className="h-[18px] w-[1.5px] bg-primary" />
-									<span className="ml-auto text-[12.5px] text-faint">4 results</span>
+									<span className="ml-auto text-[12.5px] text-faint">{t("story.results")}</span>
 								</div>
 								<div className="mt-2.5 flex flex-col">
 									{ROWS.map(([name, reg, city], i) => {
@@ -150,7 +145,7 @@ export function StorySection() {
 												<div className="min-w-0 flex-1">
 													<div className="text-[14.5px] font-semibold">{name}</div>
 													<div className="mt-0.5 font-mono text-[11.5px] text-muted-foreground">
-														{reg} · {city}
+														{reg} · {t(`story.${city}`)}
 													</div>
 												</div>
 												<div className="grid">
@@ -158,13 +153,13 @@ export function StorySection() {
 														className="col-start-1 row-start-1 rounded-full border border-input px-3 py-1.5 text-center text-[12.5px] font-semibold text-text2 transition-opacity duration-[400ms]"
 														style={{ opacity: saved ? 0 : 1 }}
 													>
-														Save
+														{t("story.save")}
 													</span>
 													<span
 														className="col-start-1 row-start-1 rounded-full bg-primary px-3 py-[7px] text-center text-[12.5px] font-semibold text-white transition-opacity duration-[400ms]"
 														style={{ opacity: saved ? 1 : 0 }}
 													>
-														Saved
+														{t("story.saved")}
 													</span>
 												</div>
 											</div>
@@ -175,7 +170,7 @@ export function StorySection() {
 									className="absolute bottom-6 left-1/2 rounded-full bg-[#0F1F19] px-[18px] py-[11px] text-[13.5px] whitespace-nowrap text-white transition-[opacity,transform] duration-500"
 									style={{ opacity: step === 1 ? 1 : 0, transform: step === 1 ? "translate(-50%,0)" : "translate(-50%,16px)" }}
 								>
-									2 companies saved
+									{t("story.savedToast")}
 								</div>
 							</div>
 
@@ -188,7 +183,7 @@ export function StorySection() {
 								}}
 							>
 								<div className="flex items-center justify-between gap-3">
-									<div className="font-display text-[20px] font-semibold">Groups</div>
+									<div className="font-display text-[20px] font-semibold">{t("story.groups")}</div>
 									<span
 										className="rounded-full px-3.5 py-2 text-[13px] font-semibold"
 										style={{
@@ -198,7 +193,7 @@ export function StorySection() {
 											transition: "background .25s, color .25s, transform .2s",
 										}}
 									>
-										+ New group
+										{t("story.newGroup")}
 									</span>
 								</div>
 								<div
@@ -212,12 +207,12 @@ export function StorySection() {
 									<div className="min-h-0 overflow-hidden">
 										<div className="mt-3.5 grid grid-cols-2 gap-2.5">
 											{[
-												["Q4 due diligence", "6 companies"],
-												["Client onboarding", "14 companies"],
+												[t("story.groupA"), 6],
+												[t("story.groupB"), 14],
 											].map(([name, count]) => (
 												<div key={name} className="rounded-2xl border border-border px-4 py-3.5">
 													<div className="text-[15px] font-semibold">{name}</div>
-													<div className="mt-1 text-[13px] text-muted-foreground">{count}</div>
+													<div className="mt-1 text-[13px] text-muted-foreground">{t("story.companies", { count: Number(count) })}</div>
 												</div>
 											))}
 										</div>
@@ -237,7 +232,7 @@ export function StorySection() {
 								>
 									<div className="flex items-center justify-between gap-2.5">
 										<span className="min-h-5 min-w-0 truncate text-[15px] font-semibold">
-											{GROUP_NAME.slice(0, typed)}
+											{groupName.slice(0, typed)}
 											{moment === 2 && (
 												<span className="csc-caret ml-0.5 inline-block h-4 w-[1.5px] bg-primary align-[-2px]" />
 											)}
@@ -259,7 +254,7 @@ export function StorySection() {
 										style={{ gridTemplateRows: settled ? "1fr" : "0fr", transitionTimingFunction: SPRING }}
 									>
 										<div className="min-h-0 overflow-hidden">
-											<div className="mt-1 text-[13px] text-muted-foreground">2 companies</div>
+											<div className="mt-1 text-[13px] text-muted-foreground">{t("story.companies", { count: 2 })}</div>
 										</div>
 									</div>
 									<div
@@ -299,7 +294,7 @@ export function StorySection() {
 										transition: `opacity .4s, transform .5s ${SPRING}`,
 									}}
 								>
-									<div className="mt-2.5 text-[12px] font-semibold tracking-[0.06em] text-faint uppercase md:mt-4">Saved</div>
+									<div className="mt-2.5 text-[12px] font-semibold tracking-[0.06em] text-faint uppercase md:mt-4">{t("story.savedHeading")}</div>
 									<div className="mt-2 grid grid-cols-2 gap-1.5 md:grid-cols-1">
 										{GROUPED.map(([name, reg, dot, joins]) => {
 											const added = moment >= joins;
@@ -318,10 +313,10 @@ export function StorySection() {
 													<span className="ml-auto text-[12px] font-semibold whitespace-nowrap text-primary-text">
 														{added ? (
 															<>
-																<span className="hidden md:inline">Added </span>✓
+																<span className="hidden md:inline">{t("story.added")}</span>✓
 															</>
 														) : (
-															<span className="hidden md:inline">Add to group</span>
+															<span className="hidden md:inline">{t("story.addToGroup")}</span>
 														)}
 													</span>
 												</div>
@@ -336,22 +331,20 @@ export function StorySection() {
 								<div className="flex items-center gap-3.5">
 									<div className="flex-1">
 										<div className="text-[16.5px] font-semibold">Aegean Shipping Holdings Ltd</div>
-										<div className="mt-0.5 font-mono text-[12px] text-muted-foreground">HE 412873 · Limassol</div>
+										<div className="mt-0.5 font-mono text-[12px] text-muted-foreground">HE 412873 · {t("story.limassol")}</div>
 									</div>
 									<div className="flex items-center gap-2 text-[13px] font-semibold text-primary-text">
-										Tracking
+										{t("story.tracking")}
 										<span className="relative h-5 w-[34px] rounded-full bg-primary">
 											<span className="absolute top-[3px] right-[3px] size-3.5 rounded-full bg-surface" />
 										</span>
 									</div>
 								</div>
-								<div className="mt-7 text-[12.5px] font-semibold tracking-[0.06em] text-faint uppercase">Change history</div>
+								<div className="mt-7 text-[12.5px] font-semibold tracking-[0.06em] text-faint uppercase">{t("story.history")}</div>
 								<div className="mt-2.5 flex flex-col gap-0.5">
-									{[
-										["Director appointed", "Elena Charalambous", "12 Oct"],
-										["Registered address changed", "Limassol → Nicosia", "28 Sep"],
-										["New filing: HE32 annual return", "Made up to 31 Dec 2025", "03 Sep"],
-									].map(([title, detail, day], i) => (
+									{(["change1", "change2", "change3"] as const)
+										.map((key) => [t(`story.${key}.title`), t(`story.${key}.detail`), t(`story.${key}.day`)])
+										.map(([title, detail, day], i) => (
 										<div key={title} className={`flex gap-3.5 rounded-[14px] p-3.5 ${i === 0 ? "bg-tint2" : ""}`}>
 											<span className={`mt-1.5 size-2 flex-none rounded-full ${i === 0 ? "bg-primary" : "bg-border-strong"}`} />
 											<div className="flex-1">
@@ -372,14 +365,14 @@ export function StorySection() {
 								<div className="flex items-center gap-2.5 text-[12.5px] text-faint">
 									<img src="/logo.png" alt="" className="block size-[22px]" />
 									alerts@companysearchcyprus.com
-									<span className="ml-auto">now</span>
+									<span className="ml-auto">{t("story.now")}</span>
 								</div>
-								<div className="mt-3 text-[16px] font-semibold">Change detected: Aegean Shipping Holdings Ltd</div>
+								<div className="mt-3 text-[16px] font-semibold">{t("story.emailTitle")}</div>
 								<div className="mt-1 text-[14px] leading-normal text-muted-foreground">
-									A new director, Elena Charalambous, was appointed on 12 Oct 2026.
+									{t("story.emailBody")}
 								</div>
 								<div className="mt-3.5 inline-flex rounded-full bg-primary px-4 py-[9px] text-[13.5px] font-semibold text-white">
-									View change
+									{t("story.viewChange")}
 								</div>
 							</div>
 						</div>

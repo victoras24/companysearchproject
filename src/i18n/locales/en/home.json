@@ -1,0 +1,152 @@
+{
+	"hero": {
+		"title": "Find any company<br/>in Cyprus.",
+		"lead": "Search by company name or official. Buy the Full Company Report as a guest.",
+		"try": "Try",
+		"tryExample": "Try “{{example}}”",
+		"placeholder": "Company name or official",
+		"placeholderShort": "Company or official",
+		"inputLabel": "Search companies and officials",
+		"clear": "Clear search",
+		"submit": "Search",
+		"companies": "Companies",
+		"officials": "Officials",
+		"regNo": "Reg No {{number}}",
+		"inCart": "In cart ✓",
+		"addReport": "Add report",
+		"viewCompanies": "View companies →",
+		"tooShort": "Enter at least 3 characters.",
+		"searching": "Searching…",
+		"empty": "No results found for \"{{query}}\". Try a different search term or adjust your filters.",
+		"error": "Something went wrong while searching.",
+		"retry": "Try again",
+		"truncated": "Showing the first {{count}} matches; refine your search.",
+		"scrollDown": "Scroll down"
+	},
+	"story": {
+		"eyebrow": "The web app · free account",
+		"title": "From search to signal.",
+		"steps": {
+			"search": {
+				"title": "Search the full registry",
+				"body": "By company name or official."
+			},
+			"save": {
+				"title": "Save what matters",
+				"body": "One click keeps a company, and its full profile, in your account."
+			},
+			"group": {
+				"title": "Group into portfolios",
+				"body": "Organise by client, deal or watchlist. A company can sit in any number of groups."
+			},
+			"track": {
+				"title": "Track every change",
+				"body": "Filings, officials, status, registered address and name, checked every night."
+			},
+			"alert": {
+				"title": "Hear about it first",
+				"body": "An email when something changes. Never about what was already there."
+			}
+		},
+		"results": "4 results",
+		"save": "Save",
+		"saved": "Saved",
+		"savedToast": "2 companies saved",
+		"groups": "Groups",
+		"newGroup": "+ New group",
+		"groupName": "Shipping watchlist",
+		"groupA": "Q4 due diligence",
+		"groupB": "Client onboarding",
+		"companies_one": "{{count}} company",
+		"companies_other": "{{count}} companies",
+		"savedHeading": "Saved",
+		"added": "Added ",
+		"addToGroup": "Add to group",
+		"tracking": "Tracking",
+		"history": "Change history",
+		"change1": {
+			"title": "Director appointed",
+			"detail": "Elena Charalambous",
+			"day": "12 Oct"
+		},
+		"change2": {
+			"title": "Registered address changed",
+			"detail": "Limassol → Nicosia",
+			"day": "28 Sep"
+		},
+		"change3": {
+			"title": "New filing: HE32 annual return",
+			"detail": "Made up to 31 Dec 2025",
+			"day": "03 Sep"
+		},
+		"now": "now",
+		"emailTitle": "Change detected: Aegean Shipping Holdings Ltd",
+		"emailBody": "A new director, Elena Charalambous, was appointed on 12 Oct 2026.",
+		"viewChange": "View change",
+		"limassol": "Limassol",
+		"larnaca": "Larnaca",
+		"paphos": "Paphos"
+	},
+	"reports": {
+		"eyebrow": "On the website · no account",
+		"title": "One report. Everything on record.",
+		"lead": "Add reports for as many companies as you need to your cart and check out as a guest. Reports are emailed to you, typically within one business day.",
+		"name": "Full Company Report",
+		"perCompany": "per company",
+		"contents": {
+			"officials": "Current officials and shareholders",
+			"address": "Registered address and its history",
+			"names": "Previous names and change history",
+			"documents": "Company documents and filings",
+			"mortgages": "Mortgage records, where applicable"
+		},
+		"order": "Search to order a report",
+		"account": "Have an account? Your reports stay with your orders."
+	},
+	"plans": {
+		"eyebrow": "Plans · tracking",
+		"title": "Watch one company free.",
+		"titleAccent": "Scale when you need to.",
+		"lead": "Every plan includes nightly checks and email alerts. Start free, no card needed.",
+		"popular": "Most popular",
+		"perMonth": "/ month",
+		"forever": "forever",
+		"tracked_one": "tracked company",
+		"tracked_other": "tracked companies",
+		"freeLine": "Your one company is permanent. No card needed.",
+		"noSwaps": "No swaps: each slot is used for good.",
+		"swaps_one": "{{count}} swap a month to rotate companies in and out.",
+		"swaps_other": "{{count}} swaps a month to rotate companies in and out.",
+		"createFree": "Create free account",
+		"choose": "Choose {{plan}}"
+	},
+	"faq": {
+		"title": "Questions, answered.",
+		"items": {
+			"current": {
+				"q": "How current is the company information?",
+				"a": "Our database is synchronised weekly with the official Cyprus government registry, so you get the most up-to-date information available."
+			},
+			"report": {
+				"q": "What is included in the Full Company Report?",
+				"a": "Current shareholders and addresses, all company documents, historical changes, previous names, registered address history, and mortgage records where applicable."
+			},
+			"delivery": {
+				"q": "How quickly are reports delivered?",
+				"a": "Reports are typically delivered within one business day of your order, with a summary prepared by our research team."
+			},
+			"account": {
+				"q": "Do I need an account to buy a report?",
+				"a": "No. Check out as a guest. A free account lets you save companies, organise them into groups, and track changes with email alerts."
+			},
+			"api": {
+				"q": "Can I integrate this data into my systems?",
+				"a": "Yes, API access is available. Contact us for technical documentation and implementation guidance."
+			}
+		}
+	},
+	"band": {
+		"title": "Monitoring lives in the web app.",
+		"lead": "Save, group and track companies, with email alerts. Free to start."
+	}
+}
