@@ -29,14 +29,25 @@ describe("in Greek", () => {
 		expect(checkSignIn({ email: "", password: "" })).toBe("Παρακαλούμε συμπληρώστε όλα τα πεδία");
 		expect(registeredAddressText(null)).toBe("Η διεύθυνση δεν είναι διαθέσιμη");
 	});
+
+	it("words the registry's status in Greek", async () => {
+		await inLanguage("el");
+		expect(statusLine({ statusGroup: "dissolved", statusText: "Dissolved by merger", statusDate: "02/01/2006" })).toBe(
+			"Διαλύθηκε λόγω συγχώνευσης · από 2 Ιανουαρίου 2006"
+		);
+		expect(statusLine({ statusGroup: "registered", statusText: "Registered" })).toBeNull();
+	});
 });
 
 describe("in Russian", () => {
 	it("writes the status line and positions", async () => {
 		await inLanguage("ru");
 		expect(statusLine({ statusGroup: "dissolved", statusText: "Struck off", statusDate: "12/03/2019" })).toBe(
-			"Struck off · с 12 марта 2019 г."
+			"Исключена из реестра · с 12 марта 2019 г."
 		);
+		expect(statusLine({ statusGroup: "registered", statusText: "Registered", statusDate: "12/03/2019" })).toBeNull();
+		expect(statusLine({ statusGroup: "registered", statusText: "European company (SE)" })).toBe("Европейская компания (SE)");
+		expect(statusLine({ statusGroup: "dissolved", statusText: "Something new" })).toBe("Something new");
 		expect(positionLabel("Γραμματέας")).toBe("Секретарь");
 	});
 

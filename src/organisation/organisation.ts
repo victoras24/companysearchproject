@@ -74,7 +74,34 @@ export function statusLabel(o: { statusGroup?: string | null }): string {
 	return i18n.t(STATUS_KEYS[statusGroupOf(o)]);
 }
 
-// "Struck off · since 12 March 2019"; the registry's status text stays as it is. A registered organisation's status date is its
+// The backend's English words for the registry's statuses (companySearchBackend Registry/RegistryTypes.cs), by text key.
+const REGISTRY_STATUS_KEYS = {
+	Registered: "registryStatus.registered",
+	"European company (SE)": "registryStatus.europeanCompany",
+	"Reminder letter sent": "registryStatus.reminderSent",
+	"Three-month strike-off notice published": "registryStatus.strikeOffNotice",
+	"Members' voluntary liquidation": "registryStatus.membersVoluntary",
+	"Creditors' voluntary liquidation": "registryStatus.creditorsVoluntary",
+	"Compulsory liquidation (court order)": "registryStatus.compulsory",
+	"Compulsory liquidation with special manager appointed": "registryStatus.compulsorySpecialManager",
+	"Provisional liquidator appointed": "registryStatus.provisionalLiquidator",
+	"In liquidation": "registryStatus.inLiquidation",
+	"Under examinership": "registryStatus.examinership",
+	"Under examinership and in liquidation": "registryStatus.examinershipLiquidation",
+	"Struck off": "registryStatus.struckOff",
+	"Dissolved after voluntary liquidation": "registryStatus.dissolvedVoluntary",
+	"Dissolved after liquidation": "registryStatus.dissolvedLiquidation",
+	"Dissolved by merger": "registryStatus.dissolvedMerger",
+	"Removed from the register by Supreme Court decision": "registryStatus.removedSupremeCourt",
+} as const;
+
+/** The registry's status in the page's language; a text this module does not know stays as the backend gave it. */
+function registryStatusText(text: string): string {
+	const key = REGISTRY_STATUS_KEYS[text as keyof typeof REGISTRY_STATUS_KEYS];
+	return key ? i18n.t(key) : text;
+}
+
+// "Struck off · since 12 March 2019", in the page's language. A registered organisation's status date is its
 // registration date again, so it is left out; a line that would only repeat the badge is none.
 export function statusLine(o: {
 	statusGroup?: string | null;
@@ -82,9 +109,10 @@ export function statusLine(o: {
 	statusDate?: string | null;
 }): string | null {
 	if (!o.statusText) return null;
+	const status = registryStatusText(o.statusText);
 	const since = statusGroupOf(o) === "registered" ? null : dateText(o.statusDate);
-	if (since) return i18n.t("organisation.since", { status: o.statusText, date: since });
-	return o.statusText === statusLabel(o) ? null : o.statusText;
+	if (since) return i18n.t("organisation.since", { status, date: since });
+	return status === statusLabel(o) ? null : status;
 }
 
 export function registrationDateText(raw: string | null | undefined): string {

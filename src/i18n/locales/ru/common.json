@@ -57,6 +57,25 @@
 		"dissolved": "Ликвидирована",
 		"unknown": "Неизвестно"
 	},
+	"registryStatus": {
+		"registered": "Зарегистрирована",
+		"europeanCompany": "Европейская компания (SE)",
+		"reminderSent": "Направлено письмо-напоминание",
+		"strikeOffNotice": "Опубликовано трёхмесячное уведомление об исключении",
+		"membersVoluntary": "Добровольная ликвидация по решению участников",
+		"creditorsVoluntary": "Добровольная ликвидация по решению кредиторов",
+		"compulsory": "Принудительная ликвидация по решению суда",
+		"compulsorySpecialManager": "Принудительная ликвидация с назначением специального управляющего",
+		"provisionalLiquidator": "Назначен временный ликвидатор",
+		"inLiquidation": "В ликвидации",
+		"examinership": "Под внешним управлением",
+		"examinershipLiquidation": "Под внешним управлением и в ликвидации",
+		"struckOff": "Исключена из реестра",
+		"dissolvedVoluntary": "Прекращена после добровольной ликвидации",
+		"dissolvedLiquidation": "Прекращена после ликвидации",
+		"dissolvedMerger": "Прекращена в результате слияния",
+		"removedSupremeCourt": "Исключена из реестра по решению Верховного суда"
+	},
 	"organisation": {
 		"regNo": "Рег. № {{number}}",
 		"since": "{{status}} · с {{date}}",

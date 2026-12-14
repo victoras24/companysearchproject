@@ -57,6 +57,25 @@
 		"dissolved": "Διαλυμένη",
 		"unknown": "Άγνωστη"
 	},
+	"registryStatus": {
+		"registered": "Εγγεγραμμένη",
+		"europeanCompany": "Ευρωπαϊκή Εταιρεία (SE)",
+		"reminderSent": "Στάλθηκε επιστολή υπενθύμισης",
+		"strikeOffNotice": "Δημοσιεύτηκε η τρίμηνη ειδοποίηση διαγραφής",
+		"membersVoluntary": "Εκούσια εκκαθάριση από μετόχους",
+		"creditorsVoluntary": "Εκούσια εκκαθάριση από πιστωτές",
+		"compulsory": "Εκκαθάριση με διάταγμα δικαστηρίου",
+		"compulsorySpecialManager": "Εκκαθάριση με διάταγμα δικαστηρίου και διορισμό ειδικού διαχειριστή",
+		"provisionalLiquidator": "Διορισμός προσωρινού εκκαθαριστή",
+		"inLiquidation": "Υπό εκκαθάριση",
+		"examinership": "Υπό διαχείριση",
+		"examinershipLiquidation": "Υπό διαχείριση και υπό εκκαθάριση",
+		"struckOff": "Διαγραμμένη",
+		"dissolvedVoluntary": "Διάλυση λόγω ολοκλήρωσης εκούσιας εκκαθάρισης",
+		"dissolvedLiquidation": "Διάλυση λόγω ολοκλήρωσης εκκαθάρισης",
+		"dissolvedMerger": "Διαλύθηκε λόγω συγχώνευσης",
+		"removedSupremeCourt": "Αφαιρέθηκε από το Μητρώο με απόφαση του Ανωτάτου Δικαστηρίου"
+	},
 	"organisation": {
 		"regNo": "Αρ. Εγγρ. {{number}}",
 		"since": "{{status}} · από {{date}}",

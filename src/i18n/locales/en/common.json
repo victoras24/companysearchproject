@@ -57,6 +57,25 @@
 		"dissolved": "Dissolved",
 		"unknown": "Unknown"
 	},
+	"registryStatus": {
+		"registered": "Registered",
+		"europeanCompany": "European company (SE)",
+		"reminderSent": "Reminder letter sent",
+		"strikeOffNotice": "Three-month strike-off notice published",
+		"membersVoluntary": "Members' voluntary liquidation",
+		"creditorsVoluntary": "Creditors' voluntary liquidation",
+		"compulsory": "Compulsory liquidation (court order)",
+		"compulsorySpecialManager": "Compulsory liquidation with special manager appointed",
+		"provisionalLiquidator": "Provisional liquidator appointed",
+		"inLiquidation": "In liquidation",
+		"examinership": "Under examinership",
+		"examinershipLiquidation": "Under examinership and in liquidation",
+		"struckOff": "Struck off",
+		"dissolvedVoluntary": "Dissolved after voluntary liquidation",
+		"dissolvedLiquidation": "Dissolved after liquidation",
+		"dissolvedMerger": "Dissolved by merger",
+		"removedSupremeCourt": "Removed from the register by Supreme Court decision"
+	},
 	"organisation": {
 		"regNo": "Reg No {{number}}",
 		"since": "{{status}} · since {{date}}",
