@@ -1,9 +1,11 @@
 import { Link } from "react-router";
 import { observer } from "mobx-react";
 import { ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { newChangeCount, recentChanges, useAlertEmails } from "@/app/changes";
 import { APP, organisationId, trackedPath } from "@/app/routes";
 import { Bar, box, Failed, Loading, Page, PageHeader, pill, pressRow, Switch, textLink } from "@/app/ui";
+import { localeOf, useLanguage } from "@/i18n";
 import { library } from "@/library";
 import { changeTitle, seenChanges, shortDay, tracking } from "@/tracking";
 
@@ -17,57 +19,55 @@ const heading = "text-[17px] font-semibold";
 
 /** Where the app opens: what changed in the tracked companies, and how much of everything there is. */
 const Overview = observer(() => {
+	const { t } = useTranslation("app");
+	const language = useLanguage();
 	const alertEmails = useAlertEmails();
 
 	const newCount = newChangeCount();
 	const changes = recentChanges().slice(0, MOST);
 	const used = Math.min(tracking.slotsUsed, tracking.slots);
-	const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+	const today = new Date().toLocaleDateString(localeOf(language), { weekday: "long", day: "numeric", month: "long" });
 
 	return (
 		<Page>
 			<PageHeader
-				title="Overview"
-				subtitle={`${today} · ${
-					newCount > 0
-						? `${newCount} new change${newCount === 1 ? "" : "s"} across your tracked companies since your last visit.`
-						: "No new changes since your last visit."
-				}`}
+				title={t("overview.title")}
+				subtitle={`${today} · ${newCount > 0 ? t("overview.newChanges", { count: newCount }) : t("overview.noNew")}`}
 			>
 				<Link to={APP.search} className={pill({ tone: "accent" })}>
-					Find a company
+					{t("overview.find")}
 				</Link>
 			</PageHeader>
 
 			<div className="mt-[26px] grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-3">
 				<Link to={APP.tracking} className={tile}>
-					<div className={tileLabel}>Tracking</div>
+					<div className={tileLabel}>{t("shell.tracking")}</div>
 					<div className="mt-1.5 flex items-baseline gap-1.5">
 						<span className={tileNumber}>{tracking.activeOrganisations.length}</span>
-						<span className="text-[13px] text-muted-foreground">of {tracking.slots} slots used</span>
+						<span className="text-[13px] text-muted-foreground">{t("overview.slotsUsed", { count: tracking.slots })}</span>
 					</div>
 					<Bar part={tracking.slots ? used / tracking.slots : 0} className="mt-2.5" />
 				</Link>
 				<Link to={APP.saved} className={tile}>
-					<div className={tileLabel}>Saved</div>
+					<div className={tileLabel}>{t("shell.saved")}</div>
 					<div className={`${tileNumber} mt-1.5`}>{library.favouriteCount}</div>
 				</Link>
 				<Link to={APP.groups} className={tile}>
-					<div className={tileLabel}>Groups</div>
+					<div className={tileLabel}>{t("shell.groups")}</div>
 					<div className={`${tileNumber} mt-1.5`}>{library.groupCount}</div>
 				</Link>
 			</div>
 
 			<div>
 				<div className="mx-1 mt-8 mb-2 flex items-baseline justify-between gap-3">
-					<div className={heading}>Recent changes</div>
+					<div className={heading}>{t("overview.recent")}</div>
 					<Link to={APP.tracking} className={textLink}>
-						Show all
+						{t("overview.showAll")}
 					</Link>
 				</div>
 				{tracking.status === "error" ? (
 					<Failed onRetry={tracking.reload} className="">
-						Something went wrong while loading your tracked companies.
+						{t("overview.loadFailed")}
 					</Failed>
 				) : tracking.status !== "loaded" ? (
 					<Loading />
@@ -95,21 +95,21 @@ const Overview = observer(() => {
 					</div>
 				) : (
 					<div className={`${box} px-5 py-7 text-center text-[14px] text-muted-foreground`}>
-						No changes yet. Tracked companies are checked every night.
+						{t("overview.noChanges")}
 					</div>
 				)}
 			</div>
 
 			<div>
-				<div className={`${heading} mx-1 mt-8 mb-2`}>Notifications</div>
+				<div className={`${heading} mx-1 mt-8 mb-2`}>{t("overview.notifications")}</div>
 				<div className={`${box} flex items-center gap-3.5 px-4 py-3`}>
 					<div className="min-w-0 flex-1">
-						<div className="text-[14px]">Alert emails</div>
+						<div className="text-[14px]">{t("overview.alertEmails")}</div>
 						<div className="mt-0.5 text-[12.5px] text-muted-foreground">
-							One email on days something changes. Tracked companies are checked every night.
+							{t("overview.alertEmailsText")}
 						</div>
 					</div>
-					<Switch label="Alert emails" checked={alertEmails.on} disabled={alertEmails.saving} onChange={alertEmails.set} />
+					<Switch label={t("overview.alertEmails")} checked={alertEmails.on} disabled={alertEmails.saving} onChange={alertEmails.set} />
 				</div>
 			</div>
 		</Page>

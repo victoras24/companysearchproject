@@ -21,6 +21,7 @@ export const englishResources = { common, home } as const;
 /** Every namespace, English, for the types; a page's namespace loads when the page first asks for it. */
 export type EnglishTexts = typeof englishResources & {
 	alerts: typeof import("./locales/en/alerts.json");
+	app: typeof import("./locales/en/app.json");
 	auth: typeof import("./locales/en/auth.json");
 	blog: typeof import("./locales/en/blog.json");
 	cart: typeof import("./locales/en/cart.json");

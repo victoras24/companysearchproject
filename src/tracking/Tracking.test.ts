@@ -1056,7 +1056,7 @@ describe("Tracking", () => {
           checksFailing: true,
           lastCheckedAt: "2026-10-06T01:30:00+00:00",
         }),
-      ).toBe("Last checked on October 6, 2026");
+      ).toBe("Last checked on 6 October 2026");
     });
 
     it("says the registry could not be read when it never has been", () => {
@@ -1189,8 +1189,8 @@ describe("Tracking", () => {
 
   describe("dates", () => {
     it("shows a registry date and a moment in time the same way", () => {
-      expect(dayText("2023-12-16")).toBe("December 16, 2023");
-      expect(dayText("2026-10-09T12:00:00+00:00")).toBe("October 9, 2026");
+      expect(dayText("2023-12-16")).toBe("16 December 2023");
+      expect(dayText("2026-10-09T12:00:00+00:00")).toBe("9 October 2026");
     });
 
     it("shows nothing for no date", () => {

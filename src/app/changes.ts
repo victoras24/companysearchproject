@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { auth } from "@/auth";
 import { seenChanges, tracking, type TrackedOrganisation } from "@/tracking";
@@ -19,6 +20,7 @@ export const newChangeCount = () => recentChanges().filter((o) => seenChanges.is
 
 /** The alert-emails switch, for the screens that show it. Use it inside an observer. */
 export function useAlertEmails() {
+	const { t } = useTranslation("app");
 	const [saving, setSaving] = useState(false);
 	const on = auth.state.status === "signed-in" && auth.state.profile.alertEmails;
 
@@ -27,8 +29,8 @@ export function useAlertEmails() {
 		const result = await auth.updateProfile({ alertEmails });
 		setSaving(false);
 
-		if (!result.ok) toast.error("Your alert emails could not be changed. Please try again.");
-		else flash(alertEmails ? "Alert emails are on." : "Alert emails are off. Changes still show on Tracking.");
+		if (!result.ok) toast.error(t("actions.alertsFailed"));
+		else flash(alertEmails ? t("actions.alertsOn") : t("actions.alertsOff"));
 	};
 
 	return { on, saving, set };

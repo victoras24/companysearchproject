@@ -1,11 +1,20 @@
+import i18n from "i18next";
 // What the Search screen says about what it found.
 
 import type { IOfficials } from "@/gEntities";
-import { statusLabel } from "@/organisation/organisation";
 import { sectorName } from "@/organisation/sector";
 import type { EntityType, SectorFilter, StatusFilter } from "@/pages/Search/SearchSession";
 
-const statusWords = (statusFilter: Exclude<StatusFilter, "all">) => statusLabel({ statusGroup: statusFilter }).toLowerCase();
+// The status filters by the key of their texts.
+const STATUS_KEY = {
+	registered: "registered",
+	"at-risk": "atRisk",
+	"in-liquidation": "inLiquidation",
+	dissolved: "dissolved",
+	unknown: "unknown",
+} as const;
+
+const statusKey = (statusFilter: StatusFilter) => (statusFilter === "all" ? "all" : (STATUS_KEY[statusFilter as keyof typeof STATUS_KEY] ?? "all"));
 
 /** "4 registered companies · page 1 of 2": how many match, under which status, and where in them. */
 export function countLine({
@@ -21,15 +30,14 @@ export function countLine({
 	pageSize: number;
 	paged: boolean;
 }): string {
-	const status = statusFilter === "all" ? "" : `${statusWords(statusFilter)} `;
-	const found = `${total} ${status}${total === 1 ? "company" : "companies"}`;
-	return paged ? `${found} · page ${page} of ${Math.ceil(total / pageSize)}` : found;
+	const found = i18n.t(`app:search.count.${statusKey(statusFilter)}`, { count: total });
+	return paged ? i18n.t("app:search.paged", { found, page, pages: Math.ceil(total / pageSize) }) : found;
 }
 
 /** What follows the count line when a sector is applied: whose list the companies come from. */
 export function sectorNote(sectorFilter: SectorFilter): string | null {
 	const name = sectorFilter === "all" ? null : sectorName(sectorFilter);
-	return name ? `· CYSTAT lists them as active in ${name}` : null;
+	return name ? i18n.t("app:search.sectorNote", { sector: name }) : null;
 }
 
 export function noResultsText({
@@ -41,9 +49,10 @@ export function noResultsText({
 	statusFilter: StatusFilter;
 	query: string;
 }): string {
-	if (entityType === "official") return `No officials match "${query}". Try the surname on its own.`;
-	if (statusFilter !== "all") return `No ${statusWords(statusFilter)} companies match "${query}".`;
-	return `No results for "${query}". Check the spelling or try fewer words.`;
+	if (entityType === "official") return i18n.t("app:search.noOfficials", { query });
+	const key = statusKey(statusFilter);
+	if (key !== "all") return i18n.t(`app:search.none.${key}`, { query });
+	return i18n.t("app:search.noResults", { query });
 }
 
 export type OfficialFound = { name: string; position: string; company: string };

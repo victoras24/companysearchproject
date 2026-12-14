@@ -2,6 +2,7 @@ import { useRef } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { action, observable } from "mobx";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 
 export type Question = {
 	title: string;
@@ -25,6 +26,7 @@ const close = action(() => asked.set(null));
 
 /** Shows what was asked. The app's shell holds the one there is. */
 export const DialogHost = observer(() => {
+	const { t } = useTranslation("app");
 	const current = asked.get();
 	// What it said stays while it closes.
 	const shown = useRef<Asked | null>(null);
@@ -54,7 +56,7 @@ export const DialogHost = observer(() => {
 					</div>
 					<div className="grid grid-cols-[1fr_1px_1fr] border-t border-divider">
 						<button type="button" onClick={close} className="h-11 cursor-pointer text-[15px] text-primary-text hover:bg-hover">
-							Cancel
+							{t("cancel")}
 						</button>
 						<span className="bg-divider" />
 						<button

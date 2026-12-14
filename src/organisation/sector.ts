@@ -4,7 +4,7 @@ import i18n from "i18next";
 // letter, with a short name. The database groups each company's activity into its section
 // (backend tools/registry-import/migrations/008); this module only names them. U (households as
 // employers) and V (extraterritorial organisations) list no companies, so they are left out.
-// `name` is the English one, which groups made from sectors are named by; views show `sectorName`.
+// `name` is the English one; views show `sectorName`. Groups made from sectors are named in the page's language and found by either.
 export const SECTORS = [
 	{ letter: "A", name: "Agriculture, forestry and fishing" },
 	{ letter: "B", name: "Mining and quarrying" },

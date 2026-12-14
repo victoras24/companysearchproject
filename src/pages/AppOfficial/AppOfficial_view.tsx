@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 import { Bookmark, FileText, Search } from "lucide-react";
 import { orderReport, toggleSave } from "@/app/actions";
 import { BackLink, box, CompanyLink, Loading, Page, pill, useOrigin } from "@/app/ui";
@@ -14,6 +15,7 @@ import PersonOrOrganisationModel from "@/pages/PersonOrOrganisation/PersonOrOrga
 
 /** One company the name holds a position in, with what can be done with it there and then. */
 const Appointment = observer(({ appointment, official }: { appointment: IRelatedCompany; official: string }) => {
+	const { t } = useTranslation("app");
 	const cart = useCartStore();
 	// Without its type the registry cannot say which organisation this number names.
 	const known = Boolean(appointment.organisationTypeCode);
@@ -35,20 +37,20 @@ const Appointment = observer(({ appointment, official }: { appointment: IRelated
 				<>
 					<button
 						type="button"
-						title={saved ? "Saved" : "Save"}
-						aria-label={saved ? "Saved" : "Save"}
+						title={saved ? t("row.saved") : t("row.save")}
+						aria-label={saved ? t("row.saved") : t("row.save")}
 						aria-pressed={saved}
 						disabled={library.isBusy(appointment)}
 						onClick={() => toggleSave(appointment)}
 						className={pill({ size: "row", tone: saved ? "on" : "grey" })}
 					>
 						<Bookmark className="size-[13px]" strokeWidth={2} fill={saved ? "currentColor" : "none"} />
-						<span className={label}>{saved ? "Saved" : "Save"}</span>
+						<span className={label}>{saved ? t("row.saved") : t("row.save")}</span>
 					</button>
 					<button
 						type="button"
-						title={`Full Company Report · ${reportPrice()}`}
-						aria-label={inCart ? "Report in cart" : "Add report"}
+						title={t("row.reportTitle", { price: reportPrice() })}
+						aria-label={inCart ? t("row.reportInCart") : t("row.addReport")}
 						onClick={() =>
 							orderReport(cart, {
 								organisationTypeCode: appointment.organisationTypeCode!,
@@ -59,7 +61,7 @@ const Appointment = observer(({ appointment, official }: { appointment: IRelated
 						className={pill({ size: "row", tone: inCart ? "on" : "grey" })}
 					>
 						<FileText className="size-[13px]" strokeWidth={2} />
-						<span className={label}>{inCart ? "In cart" : `Report · ${reportPrice()}`}</span>
+						<span className={label}>{inCart ? t("row.inCart") : t("row.report", { price: reportPrice() })}</span>
 					</button>
 				</>
 			)}
@@ -69,6 +71,7 @@ const Appointment = observer(({ appointment, official }: { appointment: IRelated
 
 /** An official inside the app: the companies in which the name holds a position. */
 const AppOfficial = observer(() => {
+	const { t } = useTranslation("app");
 	const { name = "" } = useParams();
 	const from = useOrigin();
 
@@ -97,12 +100,12 @@ const AppOfficial = observer(() => {
 			</div>
 
 			<div>
-				<div className="mt-[18px] text-[12.5px] text-muted-foreground">Official</div>
+				<div className="mt-[18px] text-[12.5px] text-muted-foreground">{t("official.label")}</div>
 				<h1 className="mt-1 mb-0 text-[clamp(24px,3.4vw,30px)] leading-[1.12] font-bold tracking-[-0.025em] text-balance">{name}</h1>
 				<div className="mt-1.5 text-[15px] text-muted-foreground">
 					{loading
-						? "Looking through the registry…"
-						: `Appears in ${appointments.length} Cyprus ${appointments.length === 1 ? "company" : "companies"}`}
+						? t("official.looking")
+						: t("official.appears", { count: appointments.length })}
 				</div>
 			</div>
 
@@ -118,7 +121,7 @@ const AppOfficial = observer(() => {
 								onClick={() => setPosition(stat.position)}
 								className={`${pill({ tone: on ? "accent" : "grey" })} text-[13px]`}
 							>
-								<span>{stat.position === null ? "All" : positionLabel(stat.position)}</span>
+								<span>{stat.position === null ? t("official.all") : positionLabel(stat.position)}</span>
 								<span className="font-normal tabular-nums opacity-60">{stat.count}</span>
 							</button>
 						);
@@ -127,19 +130,18 @@ const AppOfficial = observer(() => {
 			)}
 
 			<div className="mt-3.5 rounded-xl bg-warn-bg px-4 py-[11px] text-[13px] leading-normal text-warn-fg">
-				Companies are matched by name only. We can't confirm that people with the same or similar names are the same
-				person.
+				{t("official.sameName")}
 			</div>
 
 			<div className="mx-1 mt-6 mb-2 flex items-center justify-between gap-3">
-				<span className="min-w-0 truncate text-[12.5px] text-muted-foreground">{position === null ? "Linked companies" : `As ${positionLabel(position)}`}</span>
+				<span className="min-w-0 truncate text-[12.5px] text-muted-foreground">{position === null ? t("official.linked") : t("official.as", { position: positionLabel(position) })}</span>
 				<label className="flex h-11 min-w-[150px] flex-[0_1_220px] items-center gap-1.5 rounded-lg bg-field px-2.5 text-muted-foreground min-[860px]:h-8">
 					<Search className="size-[13px] flex-none" strokeWidth={2.2} />
 					<input
 						value={text}
 						onChange={(event) => setText(event.target.value)}
-						placeholder="Filter"
-						aria-label="Filter companies"
+						placeholder={t("official.filter")}
+						aria-label={t("official.filterCompanies")}
 						className="min-w-0 flex-1 border-0 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
 					/>
 				</label>
@@ -160,10 +162,10 @@ const AppOfficial = observer(() => {
 			) : (
 				<div className="px-1 py-7 text-[14px] text-muted-foreground">
 					{appointments.length === 0
-						? "The registry lists no companies under this name."
+						? t("official.noCompanies")
 						: text.trim()
-							? `No companies match "${text.trim()}".`
-							: "No companies in this position."}
+							? t("official.noMatch", { text: text.trim() })
+							: t("official.noPosition")}
 				</div>
 			)}
 		</Page>

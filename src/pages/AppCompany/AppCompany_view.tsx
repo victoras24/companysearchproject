@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 import { Bookmark, ExternalLink, FileText, Radio } from "lucide-react";
 import { activityCertificateUrl, lookup } from "@/api/organisationApi";
 import { orderReport, toggleSave, toggleTrack } from "@/app/actions";
@@ -17,7 +18,7 @@ import { secretaryLast } from "@/pages/PersonOrOrganisation/appointments";
 import PersonOrOrganisationModel from "@/pages/PersonOrOrganisation/PersonOrOrganisation_model";
 import { changeTitle, checkLine, dayText, seenChanges, shortDay, tracking, type TrackedDetails } from "@/tracking";
 
-const REPORT_HAS = ["Shareholders with addresses", "Documents and filings", "Historical changes and mortgages"];
+const REPORT_HAS = ["shareholders", "documents", "history"] as const;
 
 const list = `${box} px-4`;
 const fact = "flex justify-between gap-4 border-t border-divider py-3 text-[14px] first:border-t-0";
@@ -26,6 +27,7 @@ const note = "py-3.5 text-[14px] text-muted-foreground";
 
 /** What the checker has recorded for a company the user tracks: its changes, then what is lodged and filed. */
 function Tracked({ details }: { details: TrackedDetails }) {
+	const { t } = useTranslation("app");
 	const check = checkLine(details);
 
 	if (details.firstCheckInProgress) {
@@ -45,9 +47,9 @@ function Tracked({ details }: { details: TrackedDetails }) {
 	return (
 		<>
 			<div className={list}>
-				{check && <div className={`${note} border-b border-divider`}>{check}. The registry could not be read since.</div>}
+				{check && <div className={`${note} border-b border-divider`}>{t("company.registryUnread", { check })}</div>}
 				{details.changes.length === 0 ? (
-					<div className={note}>No changes recorded yet.</div>
+					<div className={note}>{t("company.noChanges")}</div>
 				) : (
 					details.changes.map((change, index) => (
 						<div key={index} className={line}>
@@ -62,10 +64,10 @@ function Tracked({ details }: { details: TrackedDetails }) {
 				)}
 			</div>
 
-			<div className={`${sectionLabel} mt-6`}>Pending services</div>
+			<div className={`${sectionLabel} mt-6`}>{t("company.pending")}</div>
 			<div className={list}>
 				{details.pendingServices.length === 0 ? (
-					<div className={note}>None.</div>
+					<div className={note}>{t("company.none")}</div>
 				) : (
 					details.pendingServices.map((service, index) => (
 						<div key={index} className={line}>
@@ -79,10 +81,10 @@ function Tracked({ details }: { details: TrackedDetails }) {
 				)}
 			</div>
 
-			<div className={`${sectionLabel} mt-6`}>Filings</div>
+			<div className={`${sectionLabel} mt-6`}>{t("company.filings")}</div>
 			<div className={list}>
 				{filings.length === 0 ? (
-					<div className={note}>None.</div>
+					<div className={note}>{t("company.none")}</div>
 				) : (
 					filings.map((filing, index) => (
 						<div key={index} className={line}>
@@ -94,7 +96,7 @@ function Tracked({ details }: { details: TrackedDetails }) {
 								</div>
 							</div>
 							{filing.date && (
-								<span className="text-[12.5px] whitespace-nowrap text-muted-foreground">Made up to {shortDay(filing.date)}</span>
+								<span className="text-[12.5px] whitespace-nowrap text-muted-foreground">{t("company.madeUpTo", { date: shortDay(filing.date) })}</span>
 							)}
 						</div>
 					))
@@ -102,7 +104,7 @@ function Tracked({ details }: { details: TrackedDetails }) {
 			</div>
 			{details.fileLastUpdated && (
 				<div className="mx-1 mt-2 text-[12.5px] text-muted-foreground">
-					Registry file last updated {dayText(details.fileLastUpdated)}.
+					{t("company.fileUpdated", { date: dayText(details.fileLastUpdated) })}
 				</div>
 			)}
 		</>
@@ -111,6 +113,7 @@ function Tracked({ details }: { details: TrackedDetails }) {
 
 /** A company's profile inside the app. */
 const AppCompany = observer(() => {
+	const { t } = useTranslation("app");
 	const { typeCode = "", registrationNo = "" } = useParams();
 	const location = useLocation();
 	const cart = useCartStore();
@@ -158,9 +161,9 @@ const AppCompany = observer(() => {
 			<Page>
 				<div>{back}</div>
 				<div className={`${box} mt-4 px-5 py-10 text-center`}>
-					<div className="text-[17px] font-semibold">Company not found</div>
+					<div className="text-[17px] font-semibold">{t("company.notFound")}</div>
 					<p className="mt-1.5 mb-0 text-[14px] text-muted-foreground">
-						The registry has no company for {view.typeCode} {view.registrationNo}.
+						{t("company.notFoundText", { typeCode: view.typeCode, registrationNo: view.registrationNo })}
 					</p>
 				</div>
 			</Page>
@@ -172,7 +175,7 @@ const AppCompany = observer(() => {
 			<Page>
 				<div>{back}</div>
 				<Failed onRetry={loader.retry} className="mt-4">
-					Something went wrong while loading this company.
+					{t("company.failed")}
 				</Failed>
 			</Page>
 		);
@@ -235,7 +238,7 @@ const AppCompany = observer(() => {
 						className={pill({ size: "page", tone: saved ? "on" : "grey" })}
 					>
 						<Bookmark className="size-[13px]" strokeWidth={2} fill={saved ? "currentColor" : "none"} />
-						{saved ? "Saved" : "Save"}
+						{saved ? t("row.saved") : t("row.save")}
 					</button>
 					<button
 						type="button"
@@ -245,38 +248,38 @@ const AppCompany = observer(() => {
 						className={pill({ size: "page", tone: tracked ? "on" : "grey" })}
 					>
 						<Radio className="size-[13px]" strokeWidth={2} />
-						{tracked ? "Tracking" : "Track"}
+						{tracked ? t("row.tracking") : t("row.track")}
 					</button>
 				</div>
 			</div>
 
 			<div className="mt-[26px] grid grid-cols-1 items-start gap-5 min-[1120px]:grid-cols-[minmax(0,1fr)_320px]">
 				<div className="min-w-0">
-					<div className={`${sectionLabel} mt-0`}>Information</div>
+					<div className={`${sectionLabel} mt-0`}>{t("company.information")}</div>
 					<div className={list}>
 						<div className={fact}>
-							<span className="text-muted-foreground">Registration number</span>
+							<span className="text-muted-foreground">{t("company.registrationNumber")}</span>
 							<span className="app-mono text-[13px]">{organisation.registrationNo}</span>
 						</div>
 						<div className={fact}>
-							<span className="text-muted-foreground">Incorporated</span>
+							<span className="text-muted-foreground">{t("company.incorporated")}</span>
 							<span>{registrationDateText(organisation.registrationDate)}</span>
 						</div>
 						{organisation.organisationType && (
 							<div className={fact}>
-								<span className="text-muted-foreground">Type</span>
+								<span className="text-muted-foreground">{t("company.type")}</span>
 								<span>{organisation.organisationType}</span>
 							</div>
 						)}
 						{activity && (
 							<div className={fact}>
-								<span className="flex-none text-muted-foreground">Activity</span>
+								<span className="flex-none text-muted-foreground">{t("company.activity")}</span>
 								<span className="flex flex-col items-end gap-2.5 text-right">
 									{activity}
 									{certificateUrl && (
 										<a href={certificateUrl} target="_blank" rel="noopener" className={pill({ size: "page" })}>
 											<FileText className="size-[13px]" strokeWidth={2} />
-											Certificate of Economic Activity
+											{t("company.certificate")}
 											<ExternalLink className="size-[12px]" strokeWidth={2} />
 										</a>
 									)}
@@ -285,20 +288,20 @@ const AppCompany = observer(() => {
 						)}
 						{status && (
 							<div className={fact}>
-								<span className="flex-none text-muted-foreground">Registry status</span>
+								<span className="flex-none text-muted-foreground">{t("company.registryStatus")}</span>
 								<span className="text-right">{status}</span>
 							</div>
 						)}
 						<div className={fact}>
-							<span className="flex-none text-muted-foreground">Registered address</span>
+							<span className="flex-none text-muted-foreground">{t("company.address")}</span>
 							<span className="text-right">{registeredAddressText(address)}</span>
 						</div>
 					</div>
 
-					<div className={`${sectionLabel} mt-6`}>Key people</div>
+					<div className={`${sectionLabel} mt-6`}>{t("company.people")}</div>
 					<div className={list}>
 						{officials.length === 0 ? (
-							<div className={note}>The registry lists no officials.</div>
+							<div className={note}>{t("company.noOfficials")}</div>
 						) : (
 							secretaryLast(officials).map((official, index) => {
 								const path = officialPath(official.personOrOrganisationName);
@@ -323,14 +326,14 @@ const AppCompany = observer(() => {
 					</div>
 
 					<div className="mx-1 mt-6 mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-						<span className="text-[12.5px] text-muted-foreground">Potentially related entities</span>
-						<span className="text-[12px] text-faint">Where {shortName(organisation.organisationName)} holds a position</span>
+						<span className="text-[12.5px] text-muted-foreground">{t("company.related")}</span>
+						<span className="text-[12px] text-faint">{t("company.relatedNote", { name: shortName(organisation.organisationName) })}</span>
 					</div>
 					{related === null ? (
 						<Loading className="h-16" />
 					) : related.length === 0 ? (
 						<div className={list}>
-							<div className={note}>None found.</div>
+							<div className={note}>{t("company.noneFound")}</div>
 						</div>
 					) : (
 						<div className={`${box} app-rows py-[5px]`}>
@@ -347,13 +350,13 @@ const AppCompany = observer(() => {
 						</div>
 					)}
 
-					<div className={`${sectionLabel} mt-6`}>Change history</div>
+					<div className={`${sectionLabel} mt-6`}>{t("company.history")}</div>
 					{!tracked ? (
 						<div className={list}>
 							<div className="flex items-center gap-3 py-3.5">
-								<span className="flex-1 text-[14px] text-muted-foreground">Track this company to record changes and get alerts.</span>
+								<span className="flex-1 text-[14px] text-muted-foreground">{t("company.trackToRecord")}</span>
 								<button type="button" disabled={availability === "unknown"} onClick={track} className={cn(textLink, "flex-none text-[14px]")}>
-									Track
+									{t("row.track")}
 								</button>
 							</div>
 						</div>
@@ -361,14 +364,14 @@ const AppCompany = observer(() => {
 						<>
 							{paused && (
 								<div className="mb-3 rounded-xl bg-warn-bg px-4 py-3 text-[13.5px] leading-normal text-warn-fg">
-									Paused: this company is over your plan's limit, so it isn't checked and what is shown may be out of date.
+									{t("company.paused")}
 								</div>
 							)}
 							<Tracked details={details.details} />
 						</>
 					) : details.status === "error" ? (
 						<Failed onRetry={() => tracking.open(organisation)} className="">
-							Something went wrong while loading what was tracked.
+							{t("company.trackedFailed")}
 						</Failed>
 					) : (
 						<Loading className="h-24" />
@@ -381,13 +384,13 @@ const AppCompany = observer(() => {
 						&nbsp;
 					</div>
 					<div className="rounded-[14px] bg-surface p-5 shadow-[0_0_0_1px_var(--border)]">
-						<div className="text-[13px] text-muted-foreground">Full Company Report</div>
+						<div className="text-[13px] text-muted-foreground">{t("company.report")}</div>
 						<div className="mt-1 text-[28px] font-semibold tracking-[-0.02em]">{reportPrice()}</div>
 						<div className="mt-3.5 flex flex-col gap-[7px] text-[13.5px] text-text2">
-							{REPORT_HAS.map((text) => (
-								<div key={text} className="flex gap-2">
+							{REPORT_HAS.map((key) => (
+								<div key={key} className="flex gap-2">
 									<span className="text-primary-text">✓</span>
-									{text}
+									{t(`company.reportHas.${key}`)}
 								</div>
 							))}
 						</div>
@@ -398,9 +401,9 @@ const AppCompany = observer(() => {
 								inCart ? "bg-tint text-primary-text" : "bg-primary text-primary-foreground"
 							}`}
 						>
-							{inCart ? "In cart · Checkout" : "Order report"}
+							{inCart ? t("company.inCartCheckout") : t("company.order")}
 						</button>
-						<div className="mt-2.5 text-center text-[12px] text-muted-foreground">Delivered within one business day</div>
+						<div className="mt-2.5 text-center text-[12px] text-muted-foreground">{t("company.delivery")}</div>
 					</div>
 				</aside>
 			</div>

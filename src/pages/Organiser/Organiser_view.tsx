@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, ListTree, Minus, Trash2 } from "lucide-react";
@@ -26,6 +27,7 @@ type Mark = "New" | `+${number}`;
 /** A group: its name and count, and under them its companies. */
 const GroupCard = observer(
 	({ group, open, onToggle, mark }: { group: LibraryGroup; open: boolean; onToggle: () => void; mark?: Mark }) => {
+	const { t } = useTranslation("app");
 	const count = group.companies.length;
 	const sector = sectorOfGroup(group.name);
 	const inGroup = new Set(group.companies.map(companyId));
@@ -33,26 +35,26 @@ const GroupCard = observer(
 
 	const remove = async (company: LibraryCompany) => {
 		const result = await library.removeFromGroup(group.id, company);
-		if (!result.ok) toast.error("That company could not be removed from the group. Please try again.");
+		if (!result.ok) toast.error(t("groups.removeFailed"));
 	};
 
 	const add = async (company: LibraryCompany) => {
 		const result = await library.addToGroup(group.id, company);
-		if (!result.ok) toast.error("That company could not be added to the group. Please try again.");
+		if (!result.ok) toast.error(t("groups.addFailed"));
 	};
 
 	const askToDelete = () =>
 		ask(
 			{
-				title: `Delete "${group.name}"?`,
-				body: "The companies stay in your saved list. Only the group is removed.",
-				confirm: "Delete group",
+				title: t("groups.deleteTitle", { group: group.name }),
+				body: t("groups.deleteBody"),
+				confirm: t("groups.delete"),
 				danger: true,
 			},
 			async () => {
 				const result = await library.deleteGroup(group.id);
-				if (result.ok) flash(`Deleted "${group.name}".`);
-				else toast.error("The group could not be deleted. Please try again.");
+				if (result.ok) flash(t("groups.deleted", { group: group.name }));
+				else toast.error(t("groups.deleteFailed"));
 			}
 		);
 
@@ -76,19 +78,19 @@ const GroupCard = observer(
 						<span className="min-w-0 truncate text-[15px] font-semibold">{group.name}</span>
 						{sector && (
 							<span className="flex-none rounded-md bg-field px-1.5 text-[11.5px] text-text2">
-								Sector <span className="app-mono">{sector}</span>
+								{t("groups.sector")} <span className="app-mono">{sector}</span>
 							</span>
 						)}
-						{mark && <span className="flex-none rounded-full bg-tint px-[7px] text-[11.5px] font-semibold text-primary-text">{mark}</span>}
+						{mark && <span className="flex-none rounded-full bg-tint px-[7px] text-[11.5px] font-semibold text-primary-text">{mark === "New" ? t("groups.new") : mark}</span>}
 					</span>
 					<span className="text-[13px] whitespace-nowrap text-muted-foreground">
-						{count === 1 ? "1 company" : `${count} companies`}
+						{t("groups.companies", { count })}
 					</span>
 				</button>
 				<button
 					type="button"
-					aria-label="Delete group"
-					title="Delete group"
+					aria-label={t("groups.delete")}
+					title={t("groups.delete")}
 					onClick={askToDelete}
 					className="grid size-10 flex-none cursor-pointer place-items-center rounded-full text-faint hover:bg-danger-tint hover:text-danger min-[860px]:size-7"
 				>
@@ -103,25 +105,25 @@ const GroupCard = observer(
 					{group.companies.map((company) => (
 						<div key={companyId(company)} className="app-row flex items-center gap-2.5 py-[9px] pr-2 pl-[34px] hover:bg-hover">
 							<div className="min-w-0 flex-1">
-								<CompanyLink company={company} from="Groups" linked={company.inRegistry} className="text-[14px]" />
+								<CompanyLink company={company} from={t("groups.title")} linked={company.inRegistry} className="text-[14px]" />
 								<div className="mt-0.5 flex items-center gap-2 text-[12.5px] text-muted-foreground">
 									<span className="app-mono text-[12px]">{company.registrationNo}</span>
-									{company.inRegistry ? <Status organisation={company} /> : <span>No longer in registry</span>}
+									{company.inRegistry ? <Status organisation={company} /> : <span>{t("groups.notInRegistry")}</span>}
 								</div>
 							</div>
-							<button type="button" aria-label="Remove from group" onClick={() => remove(company)} className={roundButton}>
+							<button type="button" aria-label={t("groups.removeFromGroup")} onClick={() => remove(company)} className={roundButton}>
 								<Minus className="size-2.5" strokeWidth={3} />
 							</button>
 						</div>
 					))}
 					{count === 0 && (
 						<div className="mr-[11px] border-t border-divider pt-2.5 pr-3.5 pb-1 pl-[39px] text-[13.5px] text-muted-foreground">
-							No companies yet.
+							{t("groups.noCompanies")}
 						</div>
 					)}
 					<div className="pt-1.5 pl-[34px]">
 						<Menu.Root>
-							<Menu.Trigger className="-my-2 cursor-pointer px-[5px] py-3 text-[13.5px] text-primary-text hover:opacity-80">Add from saved…</Menu.Trigger>
+							<Menu.Trigger className="-my-2 cursor-pointer px-[5px] py-3 text-[13.5px] text-primary-text hover:opacity-80">{t("groups.addFromSaved")}</Menu.Trigger>
 							<Menu.Portal>
 								<Menu.Content align="start" sideOffset={4} className={`${menu} w-[min(300px,calc(100vw-80px))]`}>
 									{addable.map((company) => (
@@ -131,7 +133,7 @@ const GroupCard = observer(
 									))}
 									{addable.length === 0 && (
 										<div className="px-[9px] py-2 text-[13px] text-muted-foreground">
-											{library.favouriteCount === 0 ? "You have no saved companies yet." : "Every saved company is already here."}
+											{library.favouriteCount === 0 ? t("groups.noSaved") : t("groups.allHere")}
 										</div>
 									)}
 								</Menu.Content>
@@ -147,6 +149,7 @@ const GroupCard = observer(
 
 /** The groups a user sorts companies into. */
 const Organiser = observer(() => {
+	const { t } = useTranslation("app");
 	const location = useLocation();
 	const input = useRef<HTMLInputElement>(null);
 	const [name, setName] = useState("");
@@ -173,17 +176,17 @@ const Organiser = observer(() => {
 	// A backend that does not send sectors yet leaves the field out altogether.
 	const sectorsListed = library.favourites.some((company) => "sector" in company);
 	const sortTitle = !sectorsListed
-		? "Sectors aren't available yet"
+		? t("groups.noSectors")
 		: unsectored.length === library.favouriteCount
-			? "None of your saved companies has a sector listed"
+			? t("groups.noneSectored")
 			: proposals.length === 0
-				? "Every saved company is already in its sector's group"
+				? t("groups.allSorted")
 				: undefined;
 
 	const undo = async (result: SectorGroupsResult) => {
 		const { failed } = await library.undoSectorGroups(result);
 		setMarks(new Map());
-		if (failed > 0) toast.error(`${failed} changes couldn't be undone. Please try again.`);
+		if (failed > 0) toast.error(t("groups.undoFailed", { count: failed }));
 	};
 
 	const sortBySector = async (chosen: SectorProposal[]) => {
@@ -201,8 +204,8 @@ const Organiser = observer(() => {
 		if (first) requestAnimationFrame(() => document.getElementById(`group-${first}`)?.scrollIntoView({ block: "start", behavior: "smooth" }));
 
 		const message = appliedMessage(result);
-		if (message) flash(message, { label: "Undo", onClick: () => void undo(result) });
-		if (result.failed > 0) toast.error(`${result.failed} changes couldn't be saved. Please try again.`);
+		if (message) flash(message, { label: t("groups.undo"), onClick: () => void undo(result) });
+		if (result.failed > 0) toast.error(t("groups.applyFailed", { count: result.failed }));
 	};
 
 	const toggle = (id: string) =>
@@ -220,17 +223,17 @@ const Organiser = observer(() => {
 		const result = await library.createGroup(trimmed);
 		setCreating(false);
 
-		if (!result.ok) return toast.error("The group could not be created. Please try again.");
+		if (!result.ok) return toast.error(t("groups.createFailed"));
 		setName("");
 		// A new group comes first, and opens ready to be filled.
 		const created = library.groups[0];
 		if (created) setOpen((before) => new Set(before).add(created.id));
-		flash(`Group "${trimmed}" created.`);
+		flash(t("groups.created", { name: trimmed }));
 	};
 
 	return (
 		<Page>
-			<PageHeader title="Groups" subtitle="Organise saved companies by client, deal or sector." />
+			<PageHeader title={t("groups.title")} subtitle={t("groups.subtitle")} />
 
 			<div className="mt-[22px] flex items-center gap-2">
 				<input
@@ -241,12 +244,12 @@ const Organiser = observer(() => {
 					onKeyDown={(event) => {
 						if (event.key === "Enter") void create();
 					}}
-					placeholder="New group name"
-					aria-label="New group name"
+					placeholder={t("groups.newName")}
+					aria-label={t("groups.newName")}
 					className="h-11 min-w-0 flex-1 rounded-lg border-0 bg-field px-2.5 text-[14px] text-foreground outline-none placeholder:text-muted-foreground min-[860px]:h-8"
 				/>
 				<button type="button" disabled={!name.trim() || creating} onClick={create} className={pill({ tone: "accent" })}>
-					Create
+					{t("groups.create")}
 				</button>
 				{loaded && library.favouriteCount > 0 && (
 					<>
@@ -259,9 +262,9 @@ const Organiser = observer(() => {
 							groups={library.groups}
 							onApply={sortBySector}
 							trigger={
-								<button type="button" disabled={sortTitle !== undefined} title={sortTitle} aria-label="Group by sector" className={pill()}>
+								<button type="button" disabled={sortTitle !== undefined} title={sortTitle} aria-label={t("groups.bySector")} className={pill()}>
 									<ListTree size={13} strokeWidth={2} />
-									<span className="hidden min-[860px]:inline">Group by sector</span>
+									<span className="hidden min-[860px]:inline">{t("groups.bySector")}</span>
 								</button>
 							}
 						/>
@@ -271,7 +274,7 @@ const Organiser = observer(() => {
 
 			{(library.status === "idle" || library.status === "loading") && <Loading className="mt-5 h-40" />}
 
-			{library.status === "error" && <Failed onRetry={library.reload}>Something went wrong while loading your groups.</Failed>}
+			{library.status === "error" && <Failed onRetry={library.reload}>{t("groups.loadFailed")}</Failed>}
 
 			{library.status === "loaded" && library.groups.length > 0 && (
 				<div className="mt-5 flex flex-col gap-3">
@@ -282,8 +285,8 @@ const Organiser = observer(() => {
 			)}
 
 			{library.status === "loaded" && library.groups.length === 0 && (
-				<EmptyCard title="No groups">
-					<p className="mt-1.5 mb-0 text-[14px] text-muted-foreground">Name your first group above.</p>
+				<EmptyCard title={t("groups.empty")}>
+					<p className="mt-1.5 mb-0 text-[14px] text-muted-foreground">{t("groups.emptyText")}</p>
 				</EmptyCard>
 			)}
 		</Page>

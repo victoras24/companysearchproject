@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { box, Spinner, Switch } from "@/app/ui";
 import { confirmLabel, type LibraryGroup, type SectorProposal } from "@/library";
 import type { Sector } from "@/organisation/sector";
@@ -27,6 +28,7 @@ export function SectorGroupsDialog({
 	groups: LibraryGroup[];
 	onApply: (chosen: SectorProposal[]) => Promise<void>;
 }) {
+	const { t } = useTranslation("app");
 	const [unticked, setUnticked] = useState<ReadonlySet<Sector>>(new Set());
 	const [skipSingles, setSkipSingles] = useState(true);
 	const [running, setRunning] = useState(false);
@@ -71,10 +73,10 @@ export function SectorGroupsDialog({
 				<DialogPrimitive.Content className="app-dialog fixed top-1/2 left-1/2 z-50 w-[min(440px,calc(100%-40px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[14px] bg-alert text-left shadow-[0_20px_60px_-10px_rgba(0,0,0,0.35)] backdrop-blur-[30px] outline-none">
 					<div className="px-[18px] pt-[18px] pb-2.5">
 						<DialogPrimitive.Title className="m-0 text-[16px] leading-tight font-semibold">
-							Group saved companies by sector
+							{t("groups.sort.title")}
 						</DialogPrimitive.Title>
 						<DialogPrimitive.Description className="mt-1.5 mb-0 text-[13px] leading-[1.45] text-text2">
-							One group per sector, using the activity CYSTAT lists for each company. Untick any you don't want.
+							{t("groups.sort.text")}
 						</DialogPrimitive.Description>
 					</div>
 
@@ -112,7 +114,7 @@ export function SectorGroupsDialog({
 										</span>
 										{proposal.existingGroupId !== null && (
 											<span className="block text-[12px] text-primary-text">
-												Adds {proposal.toAdd.length} to your existing "{existing?.name.trim() ?? proposal.name}" group
+												{t("groups.sort.adds", { count: proposal.toAdd.length, group: existing?.name.trim() ?? proposal.name })}
 											</span>
 										)}
 									</span>
@@ -123,15 +125,12 @@ export function SectorGroupsDialog({
 					</div>
 
 					<div className="flex items-center justify-between px-[18px] pt-3 pb-1">
-						<span className="text-[13.5px]">Skip sectors with one company</span>
-						<Switch checked={skipSingles} onChange={setSkipSingles} disabled={running} label="Skip sectors with one company" />
+						<span className="text-[13.5px]">{t("groups.sort.skipSingles")}</span>
+						<Switch checked={skipSingles} onChange={setSkipSingles} disabled={running} label={t("groups.sort.skipSingles")} />
 					</div>
 
 					<div className="px-[18px] pt-1 pb-3.5 text-[12px] text-muted-foreground">
-						{unsectored > 0 &&
-							(unsectored === 1
-								? "1 company has no sector listed and stays ungrouped."
-								: `${unsectored} companies have no sector listed and stay ungrouped.`)}
+						{unsectored > 0 && t("groups.sort.unsectored", { count: unsectored })}
 					</div>
 
 					<div className="grid grid-cols-[1fr_1px_1fr] border-t border-divider">
@@ -139,7 +138,7 @@ export function SectorGroupsDialog({
 							disabled={running}
 							className="h-11 cursor-pointer text-[15px] text-primary-text hover:bg-hover disabled:cursor-default disabled:opacity-40"
 						>
-							Cancel
+							{t("cancel")}
 						</DialogPrimitive.Close>
 						<span className="bg-divider" />
 						<button
@@ -152,7 +151,7 @@ export function SectorGroupsDialog({
 						>
 							{running ? (
 								<>
-									<Spinner /> Creating…
+									<Spinner /> {t("groups.sort.creating")}
 								</>
 							) : (
 								confirmLabel(creating, updating)

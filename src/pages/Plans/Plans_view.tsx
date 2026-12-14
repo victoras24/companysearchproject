@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
+import i18n from "i18next";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { ask } from "@/app/dialog";
@@ -19,16 +21,17 @@ import { tracking } from "@/tracking";
 
 const swapsLine = (offer: PlanOffer) =>
   offer.plan === "free"
-    ? "Your one company is permanent. No card needed."
+    ? i18n.t("app:plans.freeLine")
     : offer.swapsAMonth > 0
-      ? `${offer.swapsAMonth} swaps a month to rotate companies in and out.`
-      : "No swaps: each slot is used for good.";
+      ? i18n.t("app:plans.swapsLine", { count: offer.swapsAMonth })
+      : i18n.t("app:plans.noSwapsLine");
 
 /**
  * The four plans. A plan is started on the payment provider's page and changed or cancelled on
  * its portal; the user comes back here from both, and is told what came of it.
  */
 const Plans = observer(() => {
+  const { t } = useTranslation("app");
   const [search] = useSearchParams();
   // The plan the user is on comes with their tracking.
   const current = tracking.status === "loaded" ? tracking.plan : null;
@@ -53,9 +56,11 @@ const Plans = observer(() => {
   const askToCancel = () =>
     ask(
       {
-        title: `Cancel ${current ? planLabel(current) : "your plan"}?`,
-        body: "Your plan runs until the end of this billing month. Then companies over the Free limit are paused, never removed.",
-        confirm: "Cancel plan",
+        title: current
+          ? t("plans.cancelTitle", { plan: planLabel(current) })
+          : t("plans.cancelTitleAny"),
+        body: t("plans.cancelBody"),
+        confirm: t("plans.cancelPlan"),
         danger: true,
       },
       async () => say(await plans.cancel()),
@@ -66,7 +71,9 @@ const Plans = observer(() => {
     if (!result.ok) return say(result);
     tracking.planKept();
     toast.success(
-      `Your plan goes on. You stay on ${current ? planLabel(current) : "your plan"}.`,
+      current
+        ? t("plans.kept", { plan: planLabel(current) })
+        : t("plans.keptAny"),
     );
   };
 
@@ -81,8 +88,8 @@ const Plans = observer(() => {
   return (
     <Page>
       <PageHeader
-        title="Plans"
-        subtitle="A plan sets how many companies you can track. Every plan includes nightly checks and email alerts."
+        title={t("plans.title")}
+        subtitle={t("plans.subtitle")}
       />
 
       {arrival && (
@@ -107,7 +114,7 @@ const Plans = observer(() => {
 
       {plans.status === "error" && (
         <Failed onRetry={plans.load} className="mt-6">
-          Something went wrong while loading the plans.
+          {t("plans.loadFailed")}
         </Failed>
       )}
 
@@ -147,7 +154,7 @@ const Plans = observer(() => {
                   <span className="text-[16px] font-semibold">{name}</span>
                   {isCurrent && (
                     <span className="text-[12px] font-medium text-primary-text">
-                      {endsAt ? endText(endsAt) : "Current"}
+                      {endsAt ? endText(endsAt) : t("plans.current")}
                     </span>
                   )}
                 </div>
@@ -156,12 +163,11 @@ const Plans = observer(() => {
                     {amountText(offer)}
                   </span>
                   <span className="text-[13px] text-muted-foreground">
-                    {offer.price ? "/ month" : "forever"}
+                    {offer.price ? t("plans.perMonth") : t("plans.forever")}
                   </span>
                 </div>
                 <div className="mt-3 text-[14px]">
-                  {offer.slots} tracked{" "}
-                  {offer.slots === 1 ? "company" : "companies"}
+                  {t("plans.tracked", { count: offer.slots })}
                 </div>
                 <div className="mt-1 flex-1 text-[13px] leading-[1.45] text-muted-foreground">
                   {swapsLine(offer)}
@@ -182,14 +188,14 @@ const Plans = observer(() => {
                 >
                   {leaving && <Spinner onAccent={primary} />}
                   {step === "current"
-                    ? "Current plan"
+                    ? t("plans.currentPlan")
                     : step === "manage"
-                      ? "Manage billing"
+                      ? t("plans.manage")
                       : step === "cancel" && endsAt
-                        ? "Your next plan"
+                        ? t("plans.nextPlan")
                         : primary
-                          ? `Upgrade to ${name}`
-                          : `Switch to ${name}`}
+                          ? t("plans.upgradeTo", { plan: name })
+                          : t("plans.switchTo", { plan: name })}
                 </button>
                 {step === "manage" && (
                   <button
@@ -198,7 +204,7 @@ const Plans = observer(() => {
                     onClick={endsAt ? keep : askToCancel}
                     className="mt-1.5 cursor-pointer p-1 text-[13px] text-muted-foreground hover:text-foreground disabled:cursor-default disabled:opacity-40"
                   >
-                    {endsAt ? "Keep plan" : "Cancel plan"}
+                    {endsAt ? t("plans.keep") : t("plans.cancelPlan")}
                   </button>
                 )}
               </div>
@@ -208,10 +214,7 @@ const Plans = observer(() => {
       )}
 
       <div className="mx-1 mt-5 max-w-[660px] text-[13px] leading-[1.55] text-muted-foreground">
-        A slot stays used after you stop tracking a company; tracking a new one
-        into it is a swap. Swaps reset each month. If a plan ends or shrinks,
-        companies over the limit are paused, never removed. Plans don't include
-        reports.
+        {t("plans.footnote")}
       </div>
     </Page>
   );

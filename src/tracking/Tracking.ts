@@ -1,5 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
+import i18n from "i18next";
 import moment from "moment";
+import { currentLanguage, localeOf } from "@/i18n";
 
 export type ChangeKind =
   "filing" | "pending_service" | "status" | "official" | "address" | "name";
@@ -119,10 +121,9 @@ export type DetailsView =
 export type Failure = { ok: false; message: string };
 export type Done = { ok: true } | Failure;
 
-export const SLOT_USED = "Your one free tracked organisation is already used.";
-const FREE_WARNING =
-  "This is your one free tracked organisation and can't be changed.";
-const NOT_SIGNED_IN = "Please log in to track an organisation.";
+/** Why a Free user cannot track another organisation, in the page's language. */
+export const slotUsed = () => i18n.t("tracking.slotUsed");
+const notSignedIn = () => i18n.t("tracking.notSignedIn");
 const NOT_TRACKED: DetailsView = { status: "not-tracked" };
 
 type Options = {
@@ -179,13 +180,13 @@ export class Tracking {
 
   /** "1 of 1": the slots used, of those the plan has. */
   get slotsText() {
-    return `${this.slotsUsed} of ${this.slots}`;
+    return i18n.t("tracking.slots", { used: this.slotsUsed, slots: this.slots });
   }
 
   /** "4 of 5 swaps left this month", or null on a plan with no swaps. */
   get swapsText(): string | null {
     return this.swapsAMonth > 0
-      ? `${this.swapsLeft} of ${this.swapsAMonth} swaps left this month`
+      ? i18n.t("tracking.swapsLeft", { left: this.swapsLeft, count: this.swapsAMonth })
       : null;
   }
 
@@ -202,29 +203,29 @@ export class Tracking {
     const availability = this.availability(organisation);
     if (availability === "swap")
       return this.swapsLeft === 1
-        ? "This uses your last swap this month."
-        : `This uses 1 of your ${this.swapsLeft} swaps left this month.`;
+        ? i18n.t("tracking.lastSwap")
+        : i18n.t("tracking.useSwap", { count: this.swapsLeft });
     if (availability !== "available") return null;
-    if (this.plan === "free") return FREE_WARNING;
+    if (this.plan === "free") return i18n.t("tracking.freeWarning");
     if (this.swapsAMonth > 0) return null;
 
     const unused = this.slots - this.slotsUsed;
     return unused === 1
-      ? "This uses your last unused slot for good: your plan has no swaps."
-      : `This uses 1 of your ${unused} unused slots for good: your plan has no swaps.`;
+      ? i18n.t("tracking.lastSlot")
+      : i18n.t("tracking.useSlot", { count: unused });
   };
 
   /** Why a tracked organisation cannot be untracked; null when it can. With no swaps it is permanent. */
   get untrackRefusal(): string | null {
     if (this.swapsAMonth > 0) return null;
     return this.plan === "free"
-      ? "Your one free tracked organisation can't be changed. Upgrade to swap."
-      : "Your plan has no swaps, so a tracked organisation can't be changed. Upgrade to swap.";
+      ? i18n.t("tracking.freeCantChange")
+      : i18n.t("tracking.noSwapsCantChange");
   }
 
   /** What the user has to agree to before untracking. */
   get untrackWarning(): string {
-    return "Its slot stays used: tracking this organisation again, or another in its slot, uses a swap.";
+    return i18n.t("tracking.untrackWarning");
   }
 
   /** Why this organisation, or with none any other, cannot be tracked now; null when it can. */
@@ -232,23 +233,23 @@ export class Tracking {
     const availability = organisation
       ? this.availability(organisation)
       : this.availabilityOf(null);
-    if (availability === "no-swap") return "You have no swaps left this month.";
+    if (availability === "no-swap") return i18n.t("tracking.noSwapLeft");
     if (availability !== "no-slot") return null;
 
     if (this.plan === "free")
       return this.organisations.length > 0
-        ? "Free keeps one tracked organisation. Upgrade to track more."
-        : SLOT_USED;
+        ? i18n.t("tracking.freeKeepsOne")
+        : slotUsed();
     if (this.pausedOrganisations.length > 0)
       return this.swapsAMonth > 0
-        ? `You are over your plan's ${this.slots} slots. Upgrade, or stop tracking an organisation, to make room.`
-        : `You are over your plan's ${this.slots} slots. Upgrade to track more.`;
+        ? i18n.t("tracking.overMakeRoom", { count: this.slots })
+        : i18n.t("tracking.over", { count: this.slots });
     if (this.swapsAMonth > 0)
-      return `All ${this.slots} slots of your plan are in use.`;
+      return i18n.t("tracking.allInUse", { count: this.slots });
     // With no swaps a slot never used is the only way in, and an untracked organisation has none.
     return this.slotsUsed < this.slots
-      ? "Your plan has no swaps, so an organisation you stopped tracking can't be tracked again. Upgrade to swap."
-      : `All ${this.slots} slots of your plan are used, and it has no swaps. Upgrade to track more.`;
+      ? i18n.t("tracking.noSwapsAgain")
+      : i18n.t("tracking.allUsedNoSwaps", { count: this.slots });
   };
 
   /** Loads the tracked organisations of the user who signed in; clears them when nobody is. */
@@ -329,9 +330,9 @@ export class Tracking {
 
   track = async (organisation: TrackableOrganisation): Promise<Done> => {
     const key = keyOf(organisation);
-    if (!this.userId) return { ok: false, message: NOT_SIGNED_IN };
+    if (!this.userId) return { ok: false, message: notSignedIn() };
     if (!key)
-      return { ok: false, message: "This organisation cannot be tracked." };
+      return { ok: false, message: i18n.t("tracking.cannotTrack") };
 
     const availability = this.availability(key);
     if (availability === "tracked") return { ok: true };
@@ -383,9 +384,9 @@ export class Tracking {
   /** The slot stays used. Refused on a plan with no swaps. */
   untrack = async (organisation: OrganisationKey): Promise<Done> => {
     const key = keyOf(organisation);
-    if (!this.userId) return { ok: false, message: NOT_SIGNED_IN };
+    if (!this.userId) return { ok: false, message: notSignedIn() };
     if (!key)
-      return { ok: false, message: "This organisation is not tracked." };
+      return { ok: false, message: i18n.t("tracking.notTracked") };
     if (this.untrackRefusal) return { ok: false, message: this.untrackRefusal };
 
     const id = idOf(key);
@@ -424,15 +425,15 @@ export class Tracking {
   ): Promise<Done> => {
     const key = keyOf(organisation);
     const other = inPlaceOf ? keyOf(inPlaceOf) : null;
-    if (!this.userId) return { ok: false, message: NOT_SIGNED_IN };
+    if (!this.userId) return { ok: false, message: notSignedIn() };
 
     const option = key ? this.resumeOption(key) : null;
     if (!key || option === null)
-      return { ok: false, message: "This organisation is not paused." };
+      return { ok: false, message: i18n.t("tracking.notPaused") };
     if (option === "upgrade")
       return {
         ok: false,
-        message: "Upgrade your plan to resume this organisation.",
+        message: i18n.t("tracking.upgradeToResume"),
       };
 
     const swapped = option === "in-place-of" ? other : null;
@@ -442,7 +443,7 @@ export class Tracking {
     )
       return {
         ok: false,
-        message: "Choose an active organisation to pause in its place.",
+        message: i18n.t("tracking.choosePause"),
       };
 
     return this.write(
@@ -625,7 +626,7 @@ export class Tracking {
         message:
           error instanceof Error && error.message
             ? error.message
-            : "Something went wrong.",
+            : i18n.t("tracking.failed"),
       };
     } finally {
       this.setBusy(id, false);
@@ -646,40 +647,37 @@ export function checkLine(check: CheckState): string | null {
   if (check.checksFailing) {
     const last = dayText(check.lastCheckedAt);
     return last
-      ? `Last checked on ${last}`
-      : "Not checked yet: the registry could not be read";
+      ? i18n.t("tracking.lastChecked", { date: last })
+      : i18n.t("tracking.neverRead");
   }
-  return check.firstCheckInProgress ? "First check in progress" : null;
+  return check.firstCheckInProgress ? i18n.t("tracking.firstCheck") : null;
 }
 
 /** What a tracked organisation's row says about its checks. */
 export function checkedText(check: CheckState, now: Date = new Date()): string {
   if (check.checksFailing) return checkLine(check)!;
   if (check.firstCheckInProgress)
-    return "First check running against the registry…";
+    return i18n.t("tracking.firstCheckRunning");
 
   const checked = check.lastCheckedAt
     ? moment(check.lastCheckedAt, moment.ISO_8601, true)
     : null;
-  if (!checked?.isValid()) return "Not checked yet";
-  const day = checked.isSame(now, "day")
-    ? "today"
-    : shortDay(check.lastCheckedAt, now);
-  return `Checked ${day} at ${checked.format("HH:mm")}`;
+  if (!checked?.isValid()) return i18n.t("tracking.notChecked");
+  const time = checked.format("HH:mm");
+  return checked.isSame(now, "day")
+    ? i18n.t("tracking.checkedToday", { time })
+    : i18n.t("tracking.checkedOn", { day: shortDay(check.lastCheckedAt, now), time });
 }
 
-const CHANGE_TITLES: Record<ChangeKind, string> = {
-  filing: "New filing",
-  pending_service: "Pending service",
-  status: "Status changed",
-  official: "Officials changed",
-  address: "Registered address changed",
-  name: "Name changed",
-};
+const CHANGE_KINDS: readonly ChangeKind[] = ["filing", "pending_service", "status", "official", "address", "name"];
 
 /** What a change is headed with; its detail says the rest. */
 export const changeTitle = (kind: ChangeKind): string =>
-  CHANGE_TITLES[kind] ?? "Change";
+  i18n.t(`tracking.change.${CHANGE_KINDS.includes(kind) ? kind : "other"}`);
+
+/** A day as the user's clock has it, in the page's language. */
+const localDay = (date: Date, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(localeOf(currentLanguage()), options).format(date);
 
 /** "9 Oct", or "16 Dec 2025" for a day in another year; null for what is not a date. */
 export function shortDay(
@@ -688,13 +686,17 @@ export function shortDay(
 ): string | null {
   const date = raw ? moment(raw, moment.ISO_8601, true) : null;
   if (!date?.isValid()) return null;
-  return date.format(date.isSame(now, "year") ? "D MMM" : "D MMM YYYY");
+  return localDay(date.toDate(), {
+    day: "numeric",
+    month: "short",
+    ...(date.isSame(now, "year") ? {} : { year: "numeric" }),
+  });
 }
 
-/** "December 16, 2023", for one of the registry's dates or a moment in time; null for neither. */
+/** "16 December 2023", for one of the registry's dates or a moment in time; null for neither. */
 export function dayText(raw: string | null | undefined): string | null {
   const date = raw ? moment(raw, moment.ISO_8601, true) : null;
-  return date?.isValid() ? date.format("MMMM D, YYYY") : null;
+  return date?.isValid() ? localDay(date.toDate(), { day: "numeric", month: "long", year: "numeric" }) : null;
 }
 
 function keyOf(organisation: OrganisationKey): Key | null {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -17,14 +18,15 @@ const nameOf = (organisation: TrackedOrganisation) => organisation.organisationN
 
 /** The changes recorded for the tracked company whose row is open. */
 const History = observer(({ organisation, fresh }: { organisation: TrackedOrganisation; fresh: boolean }) => {
+	const { t } = useTranslation("app");
 	const view = tracking.details;
 
 	if (view.status === "error") {
 		return (
 			<div className="flex items-center gap-3 py-2.5 text-[13.5px] text-muted-foreground">
-				<span className="flex-1">Something went wrong while loading its changes.</span>
+				<span className="flex-1">{t("tracking.loadChangesFailed")}</span>
 				<button type="button" onClick={() => tracking.open(organisation)} className={textLink}>
-					Try again
+					{t("tryAgain")}
 				</button>
 			</div>
 		);
@@ -33,14 +35,14 @@ const History = observer(({ organisation, fresh }: { organisation: TrackedOrgani
 		return (
 			<div className="flex items-center gap-2 py-2.5 text-[13.5px] text-muted-foreground">
 				<Spinner />
-				Loading its changes…
+				{t("tracking.loadingChanges")}
 			</div>
 		);
 	}
 	if (view.details.changes.length === 0) {
 		return (
 			<div className="py-2.5 text-[13.5px] text-muted-foreground">
-				{view.details.firstCheckInProgress ? "Its first check is still running." : "No changes recorded yet."}
+				{view.details.firstCheckInProgress ? t("tracking.firstRunning") : t("tracking.noChanges")}
 			</div>
 		);
 	}
@@ -66,6 +68,7 @@ type ActiveRowProps = { organisation: TrackedOrganisation; open: boolean; fresh:
 
 /** A tracked company that is being checked: a row that opens on its changes. */
 const ActiveRow = observer(({ organisation, open, fresh, onToggle }: ActiveRowProps) => {
+	const { t } = useTranslation("app");
 	const latest = organisation.latestChange;
 	const running = organisation.firstCheckInProgress && !organisation.checksFailing;
 	const refusal = tracking.untrackRefusal;
@@ -98,20 +101,20 @@ const ActiveRow = observer(({ organisation, open, fresh, onToggle }: ActiveRowPr
 				<div className="px-[11px] pt-0.5 pb-3.5">
 					<div className="text-[12.5px] text-muted-foreground">
 						<span className="app-mono text-[12px]">{organisation.registrationNo}</span>
-						{organisation.organisationType && <> · {organisation.organisationType}</>} · tracked since {dayText(organisation.startedAt)}
+						{organisation.organisationType && <> · {organisation.organisationType}</>} · {t("tracking.since", { date: dayText(organisation.startedAt) })}
 					</div>
 					<div className="mt-2.5 rounded-[10px] bg-fill2 px-3.5 py-0.5">{open && <History organisation={organisation} fresh={fresh} />}</div>
 					<div className="mt-3 flex flex-wrap items-center gap-4 text-[13.5px]">
-						<CompanyLink company={organisation} from="Tracking" className="text-primary-text">
-							Open profile
+						<CompanyLink company={organisation} from={t("tracking.title")} className="text-primary-text">
+							{t("tracking.openProfile")}
 						</CompanyLink>
 						{refusal === null ? (
 							<button type="button" onClick={() => stopTracking(organisation)} className="-mx-2 -my-3.5 cursor-pointer px-2 py-3.5 text-[13.5px] text-danger hover:opacity-80">
-								Stop tracking
+								{t("tracking.stop")}
 							</button>
 						) : (
 							<span className="text-muted-foreground">
-								{tracking.plan === "free" ? "Permanent on Free." : `Stays tracked: ${planLabel(tracking.plan)} has no swaps.`}
+								{tracking.plan === "free" ? t("tracking.permanentFree") : t("tracking.staysTracked", { plan: planLabel(tracking.plan) })}
 							</span>
 						)}
 					</div>
@@ -123,19 +126,20 @@ const ActiveRow = observer(({ organisation, open, fresh, onToggle }: ActiveRowPr
 
 /** A paused company, with whatever makes it active again as far as the plan allows. */
 const PausedRow = observer(({ organisation }: { organisation: TrackedOrganisation }) => {
+	const { t } = useTranslation("app");
 	const option = tracking.resumeOption(organisation);
 	const busy = tracking.isBusy(organisation);
 	const name = nameOf(organisation);
 
 	const activate = async (inPlaceOf?: TrackedOrganisation) => {
 		const result = await tracking.activate(organisation, inPlaceOf);
-		if (result.ok) flash(`${name} is active again. Its next check is tonight's.`);
+		if (result.ok) flash(t("tracking.activeAgain", { name }));
 		else toast.error(result.message);
 	};
 
 	const keep = () =>
 		ask(
-			{ title: `Keep ${name}?`, body: "This becomes your one free tracked company and can't be changed.", confirm: "Keep it" },
+			{ title: t("tracking.keepTitle", { name }), body: t("tracking.keepBody"), confirm: t("tracking.keepIt") },
 			() => void activate()
 		);
 
@@ -149,28 +153,28 @@ const PausedRow = observer(({ organisation }: { organisation: TrackedOrganisatio
 			</div>
 			{option === "upgrade" && (
 				<Link to={APP.plans} className={action}>
-					Upgrade to resume
+					{t("tracking.upgradeToResume")}
 				</Link>
 			)}
 			{option === "keep-on-free" && (
 				<button type="button" disabled={busy} onClick={keep} className={action}>
-					Keep this one
+					{t("tracking.keepThis")}
 				</button>
 			)}
 			{option === "room" && (
 				<button type="button" disabled={busy} onClick={() => activate()} className={action}>
-					Make active
+					{t("tracking.makeActive")}
 				</button>
 			)}
 			{option === "in-place-of" && (
 				<Menu.Root>
 					<Menu.Trigger disabled={busy} className={action}>
-						Make active…
+						{t("tracking.makeActiveIn")}
 					</Menu.Trigger>
 					<Menu.Portal>
 						<Menu.Content align="end" sideOffset={4} className={`${menu} w-[min(300px,calc(100vw-40px))]`}>
 							{/* Not a swap: the plan is at its limit, so one active company is paused instead. */}
-							<Menu.Label className={menuLabel}>Pause in its place</Menu.Label>
+							<Menu.Label className={menuLabel}>{t("tracking.pauseInPlace")}</Menu.Label>
 							{tracking.activeOrganisations.map((active) => (
 								<Menu.Item key={idOf(active)} className={menuItem} onSelect={() => activate(active)}>
 									<span className="min-w-0 flex-1 truncate">{nameOf(active)}</span>
@@ -186,6 +190,7 @@ const PausedRow = observer(({ organisation }: { organisation: TrackedOrganisatio
 
 /** The companies a user tracks: what their plan allows, the ones being checked, and the paused. */
 const Tracking = observer(() => {
+	const { t } = useTranslation("app");
 	const [search] = useSearchParams();
 	const [openId, setOpenId] = useState<string | null>(() => search.get("open"));
 	// The companies with a change the user had not seen when they came: marked for this visit.
@@ -222,17 +227,15 @@ const Tracking = observer(() => {
 	return (
 		<Page>
 			<PageHeader
-				title="Tracking"
-				subtitle={`Checked against the registry every night. ${
-					alertEmails ? "You get one email on days something changes." : "Alert emails are off."
-				}`}
+				title={t("tracking.title")}
+				subtitle={`${t("tracking.subtitle")} ${alertEmails ? t("tracking.emailsOn") : t("tracking.emailsOff")}`}
 			/>
 
 			{(tracking.status === "idle" || tracking.status === "loading") && <Loading className="mt-[22px] h-40" />}
 
 			{tracking.status === "error" && (
 				<Failed onRetry={tracking.reload} className="mt-[22px]">
-					Something went wrong while loading your tracked companies.
+					{t("tracking.loadFailed")}
 				</Failed>
 			)}
 
@@ -240,19 +243,19 @@ const Tracking = observer(() => {
 				<div className={`${box} mt-[22px] px-4`}>
 					<div className="py-[13px]">
 						<div className="flex justify-between gap-3 text-[14px]">
-							<span>Slots</span>
+							<span>{t("tracking.slots")}</span>
 							<span className="text-muted-foreground">
-								{used} of {tracking.slots} slot{tracking.slots === 1 ? "" : "s"} used
+								{t("tracking.slotsUsed", { used, count: tracking.slots })}
 							</span>
 						</div>
 						<Bar part={tracking.slots ? used / tracking.slots : 0} className="mt-[9px]" />
 					</div>
 					<div className="flex justify-between gap-3 border-t border-divider py-3 text-[14px]">
-						<span>Swaps</span>
-						<span className="text-right text-muted-foreground">{tracking.swapsText ?? `No swaps on ${plan}`}</span>
+						<span>{t("tracking.swaps")}</span>
+						<span className="text-right text-muted-foreground">{tracking.swapsText ?? t("tracking.noSwapsOn", { plan })}</span>
 					</div>
 					<Link to={APP.plans} className="flex items-center justify-between gap-3 border-t border-divider py-3 text-[14px] text-foreground">
-						<span>Plan</span>
+						<span>{t("tracking.plan")}</span>
 						<span className="flex items-center gap-1.5 text-muted-foreground">
 							{plan}
 							<ChevronRight className="size-3 text-faint" strokeWidth={2.4} />
@@ -264,20 +267,20 @@ const Tracking = observer(() => {
 			{loaded && paused.length > 0 && (
 				<div className="mt-3 rounded-xl bg-warn-bg px-4 py-3 text-[13.5px] leading-normal text-warn-fg">
 					{tracking.plan !== "free"
-						? `You're over your plan's ${tracking.slots} slots. You can choose which companies stay active.`
+						? t("tracking.overSlots", { count: tracking.slots })
 						: tracking.freeChoiceOpen
-							? "Free keeps one tracked company. Choose the one to keep: it can't be changed afterwards."
-							: "Free keeps one tracked company. The others are paused."}{" "}
-					Paused companies aren't checked and send no alerts.{" "}
+							? t("tracking.freeChoose")
+							: t("tracking.freeOthersPaused")}{" "}
+					{t("tracking.pausedNote")}{" "}
 					<Link to={APP.plans} className="-mx-2 -my-3.5 px-2 py-3.5 font-semibold text-inherit underline">
-						Upgrade
+						{t("tracking.upgrade")}
 					</Link>
 				</div>
 			)}
 
 			{loaded && active.length > 0 && (
 				<div>
-					<div className={sectionLabel}>Active</div>
+					<div className={sectionLabel}>{t("tracking.active")}</div>
 					<div className={`${box} app-rows py-[5px]`}>
 						{active.map((organisation) => {
 							const id = idOf(organisation);
@@ -297,7 +300,7 @@ const Tracking = observer(() => {
 
 			{loaded && paused.length > 0 && (
 				<div>
-					<div className={sectionLabel}>Paused</div>
+					<div className={sectionLabel}>{t("tracking.paused")}</div>
 					<div className={`${box} px-4`}>
 						{paused.map((organisation) => (
 							<PausedRow key={idOf(organisation)} organisation={organisation} />
@@ -307,15 +310,15 @@ const Tracking = observer(() => {
 			)}
 
 			{loaded && tracking.organisations.length === 0 && (
-				<EmptyCard title="Not tracking anything">
+				<EmptyCard title={t("tracking.empty")}>
 					<p className="mt-1.5 mb-0 text-[14px] text-muted-foreground">
 						{tracking.refusal() ??
 							(tracking.plan === "free"
-								? "Find a company and press Track. Your first one is free."
-								: "Find a company and press Track. We check it every night.")}
+								? t("tracking.emptyFree")
+								: t("tracking.emptyPaid"))}
 					</p>
 					<Link to={APP.search} className={`${pill({ tone: "accent" })} mt-4`}>
-						Find a company
+						{t("tracking.find")}
 					</Link>
 				</EmptyCard>
 			)}

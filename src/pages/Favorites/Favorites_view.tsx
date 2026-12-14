@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import i18n from "i18next";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import {
@@ -31,8 +33,8 @@ async function toggleInGroup(group: LibraryGroup, company: LibraryCompany) {
 	const has = inGroup(group, company);
 	const result = has ? await library.removeFromGroup(group.id, company) : await library.addToGroup(group.id, company);
 
-	if (!result.ok) toast.error(`"${group.name}" could not be changed. Please try again.`);
-	else flash(has ? `Removed from ${group.name}.` : `Added to ${group.name}.`);
+	if (!result.ok) toast.error(i18n.t("app:saved.changeFailed", { group: group.name }));
+	else flash(has ? i18n.t("app:saved.removedFrom", { group: group.name }) : i18n.t("app:saved.addedTo", { group: group.name }));
 }
 
 type RowProps = {
@@ -43,6 +45,7 @@ type RowProps = {
 
 /** A saved company: a row that can be dragged by its handle. */
 const SavedRow = observer(({ company, menuOpen, onMenuOpenChange }: RowProps) => {
+	const { t } = useTranslation("app");
 	const navigate = useNavigate();
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: companyId(company) });
 
@@ -59,7 +62,7 @@ const SavedRow = observer(({ company, menuOpen, onMenuOpenChange }: RowProps) =>
 		>
 			<button
 				type="button"
-				aria-label={`Move ${company.organisationName ?? "company"}`}
+				aria-label={t("saved.move", { name: company.organisationName ?? t("saved.company") })}
 				{...attributes}
 				{...listeners}
 				className="grid w-[22px] flex-none cursor-grab touch-none place-items-center self-stretch text-faint"
@@ -71,17 +74,17 @@ const SavedRow = observer(({ company, menuOpen, onMenuOpenChange }: RowProps) =>
 				</svg>
 			</button>
 			<div className="min-w-0 flex-1">
-				<CompanyLink company={company} from="Saved" linked={company.inRegistry} className="text-[14.5px] font-medium" />
+				<CompanyLink company={company} from={t("saved.title")} linked={company.inRegistry} className="text-[14.5px] font-medium" />
 				<div className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted-foreground">
 					<span className="app-mono text-[12px]">{company.registrationNo}</span>
-					{company.inRegistry ? <Status organisation={company} /> : <span>No longer in registry</span>}
+					{company.inRegistry ? <Status organisation={company} /> : <span>{t("saved.notInRegistry")}</span>}
 					{/* A chip, with the Groups icon, so a group is not read as part of the status. It opens the group. */}
 					{groups.map((group) => (
 						<Link
 							key={group.id}
 							to={APP.groups}
 							state={{ openGroup: group.id }}
-							title={`Open ${group.name}`}
+							title={t("saved.openGroup", { group: group.name })}
 							className="inline-flex max-w-[160px] items-center gap-1 rounded-md bg-field px-1.5 py-px text-[11.5px] text-text2 transition-colors hover:bg-hover hover:text-foreground"
 						>
 							<Folder className="size-[11px] flex-none" strokeWidth={2} aria-hidden />
@@ -93,28 +96,28 @@ const SavedRow = observer(({ company, menuOpen, onMenuOpenChange }: RowProps) =>
 			{company.inRegistry && (
 				<button
 					type="button"
-					title={tracked ? "Tracking" : "Track"}
-					aria-label={tracked ? "Tracking" : "Track"}
+					title={tracked ? t("row.tracking") : t("row.track")}
+					aria-label={tracked ? t("row.tracking") : t("row.track")}
 					aria-pressed={tracked}
 					disabled={tracking.isBusy(company) || tracking.status !== "loaded"}
 					onClick={() => toggleTrack(company)}
 					className={pill({ size: "row", tone: tracked ? "on" : "grey" })}
 				>
 					<Radio className="size-[13px]" strokeWidth={2} />
-					<span className="hidden min-[860px]:inline">{tracked ? "Tracking" : "Track"}</span>
+					<span className="hidden min-[860px]:inline">{tracked ? t("row.tracking") : t("row.track")}</span>
 				</button>
 			)}
 			<Menu.Root open={menuOpen} onOpenChange={onMenuOpenChange}>
 				<Menu.Trigger
-					aria-label="Add to group"
-					title="Add to group"
+					aria-label={t("saved.addToGroup")}
+					title={t("saved.addToGroup")}
 					className="grid size-10 flex-none cursor-pointer place-items-center rounded-full bg-field text-foreground min-[860px]:size-7"
 				>
 					<MoreHorizontal className="size-3.5" strokeWidth={2.6} />
 				</Menu.Trigger>
 				<Menu.Portal>
 					<Menu.Content align="end" sideOffset={4} className={`${menu} w-[230px]`}>
-						<Menu.Label className={menuLabel}>Add to group</Menu.Label>
+						<Menu.Label className={menuLabel}>{t("saved.addToGroup")}</Menu.Label>
 						{library.groups.map((group) => (
 							<Menu.Item key={group.id} className={menuItem} onSelect={() => toggleInGroup(group, company)}>
 								<span className="w-3 font-semibold">{inGroup(group, company) ? "✓" : ""}</span>
@@ -124,11 +127,11 @@ const SavedRow = observer(({ company, menuOpen, onMenuOpenChange }: RowProps) =>
 						{library.groups.length > 0 && <Menu.Separator className="mx-[9px] my-1 h-px bg-divider" />}
 						<Menu.Item className={menuItem} onSelect={() => navigate(APP.groups, { state: { newGroup: true } })}>
 							<span className="w-3" />
-							New group…
+							{t("saved.newGroup")}
 						</Menu.Item>
 						<Menu.Item className={menuDangerItem} onSelect={() => removeSaved(company)}>
 							<span className="w-3" />
-							Remove from saved
+							{t("saved.remove")}
 						</Menu.Item>
 					</Menu.Content>
 				</Menu.Portal>
@@ -139,6 +142,7 @@ const SavedRow = observer(({ company, menuOpen, onMenuOpenChange }: RowProps) =>
 
 /** The companies a user has saved, in the order they drag them into. */
 const Favorites = observer(() => {
+	const { t } = useTranslation("app");
 	const [search, setSearch] = useSearchParams();
 	const [filter, setFilter] = useState("");
 	// The row whose menu is open: the one a "Saved" toast asked for, to begin with.
@@ -167,8 +171,8 @@ const Favorites = observer(() => {
 	return (
 		<Page>
 			<PageHeader
-				title="Saved"
-				subtitle={library.status === "loaded" ? `${count} ${count === 1 ? "company" : "companies"} · drag to reorder` : undefined}
+				title={t("saved.title")}
+				subtitle={library.status === "loaded" ? t("saved.count", { count }) : undefined}
 			>
 				{count > 0 && (
 					<label className="flex h-11 min-w-[180px] flex-[0_1_240px] items-center gap-[7px] rounded-lg bg-field px-2.5 text-muted-foreground min-[860px]:h-8">
@@ -176,8 +180,8 @@ const Favorites = observer(() => {
 						<input
 							value={filter}
 							onChange={(event) => setFilter(event.target.value)}
-							placeholder="Filter"
-							aria-label="Filter saved companies"
+							placeholder={t("saved.filter")}
+							aria-label={t("saved.filterLabel")}
 							className="min-w-0 flex-1 border-0 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
 						/>
 					</label>
@@ -188,7 +192,7 @@ const Favorites = observer(() => {
 
 			{library.status === "error" && (
 				<Failed onRetry={library.reload} className="mt-[22px]">
-					Something went wrong while loading your saved companies.
+					{t("saved.failed")}
 				</Failed>
 			)}
 
@@ -207,16 +211,16 @@ const Favorites = observer(() => {
 						</SortableContext>
 					</DndContext>
 					{rows.length === 0 && (
-						<div className="px-4 py-5 text-[14px] text-muted-foreground">No saved company matches "{filter.trim()}".</div>
+						<div className="px-4 py-5 text-[14px] text-muted-foreground">{t("saved.noMatch", { text: filter.trim() })}</div>
 					)}
 				</div>
 			)}
 
 			{library.status === "loaded" && count === 0 && (
-				<EmptyCard title="No saved companies" className="mt-[22px]">
-					<p className="mt-1.5 mb-0 text-[14px] text-muted-foreground">Press Save on any search result to keep it here.</p>
+				<EmptyCard title={t("saved.empty")} className="mt-[22px]">
+					<p className="mt-1.5 mb-0 text-[14px] text-muted-foreground">{t("saved.emptyText")}</p>
 					<Link to={APP.search} className={`${pill({ tone: "accent" })} mt-4`}>
-						Search companies
+						{t("saved.searchCompanies")}
 					</Link>
 				</EmptyCard>
 			)}

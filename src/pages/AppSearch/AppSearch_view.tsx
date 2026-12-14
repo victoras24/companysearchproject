@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { observer } from "mobx-react";
+import { useTranslation } from "react-i18next";
 import { Bookmark, ChevronLeft, ChevronRight, Clock, FileText, Radio, Search, X } from "lucide-react";
 import { search } from "@/api/searchApi";
 import { orderReport, toggleSave, toggleTrack } from "@/app/actions";
@@ -32,6 +33,7 @@ const currentPage = (pager: Pager) => {
 
 /** One organisation found, with what can be done with it there and then. */
 const Result = observer(({ company }: { company: ICompany }) => {
+	const { t } = useTranslation("app");
 	const cart = useCartStore();
 	// Without its type the registry cannot say which organisation this number names.
 	const known = Boolean(company.organisationTypeCode);
@@ -45,7 +47,7 @@ const Result = observer(({ company }: { company: ICompany }) => {
 	return (
 		<div className="app-row flex items-center gap-2 py-2.5 pr-2 pl-[11px] hover:bg-hover">
 			<div className="min-w-0 flex-1">
-				<CompanyLink company={company} from="Search" linked={known} className="text-[14.5px] font-medium" />
+				<CompanyLink company={company} from={t("search.title")} linked={known} className="text-[14.5px] font-medium" />
 				<div className="mt-[3px] flex items-center gap-2 text-[12.5px] text-muted-foreground">
 					<span className="app-mono text-[12px]">{company.registrationNo}</span>
 					<Status organisation={company} />
@@ -56,32 +58,32 @@ const Result = observer(({ company }: { company: ICompany }) => {
 				<>
 					<button
 						type="button"
-						title={saved ? "Saved" : "Save"}
-						aria-label={saved ? "Saved" : "Save"}
+						title={saved ? t("row.saved") : t("row.save")}
+						aria-label={saved ? t("row.saved") : t("row.save")}
 						aria-pressed={saved}
 						disabled={library.isBusy(company)}
 						onClick={() => toggleSave(company)}
 						className={pill({ size: "row", tone: saved ? "on" : "grey" })}
 					>
 						<Bookmark className="size-[13px]" strokeWidth={2} fill={saved ? "currentColor" : "none"} />
-						<span className={label}>{saved ? "Saved" : "Save"}</span>
+						<span className={label}>{saved ? t("row.saved") : t("row.save")}</span>
 					</button>
 					<button
 						type="button"
-						title={tracked ? "Tracking" : "Track"}
-						aria-label={tracked ? "Tracking" : "Track"}
+						title={tracked ? t("row.tracking") : t("row.track")}
+						aria-label={tracked ? t("row.tracking") : t("row.track")}
 						aria-pressed={tracked}
 						disabled={tracking.isBusy(company) || tracking.status !== "loaded"}
 						onClick={() => toggleTrack(company)}
 						className={pill({ size: "row", tone: tracked ? "on" : "grey" })}
 					>
 						<Radio className="size-[13px]" strokeWidth={2} />
-						<span className={label}>{tracked ? "Tracking" : "Track"}</span>
+						<span className={label}>{tracked ? t("row.tracking") : t("row.track")}</span>
 					</button>
 					<button
 						type="button"
-						title={`Full Company Report · ${reportPrice()}`}
-						aria-label={inCart ? "Report in cart" : "Add report"}
+						title={t("row.reportTitle", { price: reportPrice() })}
+						aria-label={inCart ? t("row.reportInCart") : t("row.addReport")}
 						onClick={() =>
 							orderReport(cart, {
 								organisationTypeCode: company.organisationTypeCode!,
@@ -94,7 +96,7 @@ const Result = observer(({ company }: { company: ICompany }) => {
 						className={pill({ size: "row", tone: inCart ? "on" : "grey" })}
 					>
 						<FileText className="size-[13px]" strokeWidth={2} />
-						<span className={label}>{inCart ? "In cart" : `Report · ${reportPrice()}`}</span>
+						<span className={label}>{inCart ? t("row.inCart") : t("row.report", { price: reportPrice() })}</span>
 					</button>
 				</>
 			)}
@@ -106,6 +108,7 @@ const tall = "h-10 min-[860px]:h-[30px]";
 
 /** Companies or officials: two halves, with a thumb that slides under the chosen one. */
 function EntitySwitch({ value, onChange }: { value: EntityType; onChange: (value: EntityType) => void }) {
+	const { t } = useTranslation("app");
 	const tab = (entityType: EntityType, text: string) => (
 		<button
 			type="button"
@@ -121,20 +124,21 @@ function EntitySwitch({ value, onChange }: { value: EntityType; onChange: (value
 	);
 
 	return (
-		<div role="tablist" aria-label="Search for" className="relative grid flex-none grid-cols-2 rounded-[9px] bg-field p-0.5">
+		<div role="tablist" aria-label={t("search.searchFor")} className="relative grid flex-none grid-cols-2 rounded-[9px] bg-field p-0.5">
 			<span
 				aria-hidden
 				className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-[7px] bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-transform duration-[400ms] motion-reduce:transition-none ${EASE}`}
 				style={{ transform: value === "official" ? "translateX(100%)" : "none" }}
 			/>
-			{tab("organisation", "Companies")}
-			{tab("official", "Officials")}
+			{tab("organisation", t("search.companies"))}
+			{tab("official", t("search.officials"))}
 		</div>
 	);
 }
 
 /** The pages of the results: back, each page's number, forward. */
 function Pages({ pager }: { pager: Pager }) {
+	const { t } = useTranslation("app");
 	const toTop = () =>
 		window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
@@ -151,8 +155,8 @@ function Pages({ pager }: { pager: Pager }) {
 		);
 
 	return (
-		<nav aria-label="Pages" className="mt-3.5 flex items-center justify-center gap-1">
-			{arrow(pager.previous, "Previous page", <ChevronLeft className="size-3" strokeWidth={2.4} />)}
+		<nav aria-label={t("search.pages")} className="mt-3.5 flex items-center justify-center gap-1">
+			{arrow(pager.previous, t("search.previousPage"), <ChevronLeft className="size-3" strokeWidth={2.4} />)}
 			{pager.pages.map((page, index) =>
 				page === "gap" ? (
 					<span key={`gap-${index}`} aria-hidden className="px-1 text-[13.5px] text-faint">
@@ -164,7 +168,7 @@ function Pages({ pager }: { pager: Pager }) {
 						to={{ search: page.href }}
 						onClick={toTop}
 						aria-current={page.current ? "page" : undefined}
-						aria-label={`Page ${page.number}`}
+						aria-label={t("search.page", { number: page.number })}
 						className={`grid h-11 min-w-11 flex-none place-items-center rounded-full px-1.5 text-[13.5px] font-medium tabular-nums transition-colors duration-[250ms] min-[860px]:h-8 min-[860px]:min-w-8 ${
 							page.current ? "bg-foreground text-surface" : "text-foreground hover:bg-hover"
 						}`}
@@ -173,7 +177,7 @@ function Pages({ pager }: { pager: Pager }) {
 					</Link>
 				)
 			)}
-			{arrow(pager.next, "Next page", <ChevronRight className="size-3" strokeWidth={2.4} />)}
+			{arrow(pager.next, t("search.nextPage"), <ChevronRight className="size-3" strokeWidth={2.4} />)}
 		</nav>
 	);
 }
@@ -183,6 +187,7 @@ const note = "px-1 text-[14px] text-muted-foreground";
 
 /** The registry search, inside the app. What is searched for lives in the address (`?q=&type=&status=&page=`). */
 const AppSearch = observer(() => {
+	const { t } = useTranslation("app");
 	const location = useLocation();
 	const navigate = useNavigate();
 	const navigateRef = useRef(navigate);
@@ -225,13 +230,13 @@ const AppSearch = observer(() => {
 	const remember = () => recentSearches.add(session.draft);
 
 	// An official's page comes back here, to this search as it stands.
-	const here: Origin = { to: location.pathname + location.search, label: "Search", state: location.state };
+	const here: Origin = { to: location.pathname + location.search, label: t("search.title"), state: location.state };
 
 	const found = view.status === "results" && view.entityType === "official" ? officialsFound(view.items) : [];
 
 	return (
 		<Page>
-			<PageHeader title="Search" />
+			<PageHeader title={t("search.title")} />
 
 			<label className="mt-[18px] flex h-10 items-center gap-2 rounded-[10px] bg-field pr-1.5 pl-3 text-muted-foreground transition-shadow duration-300 focus-within:shadow-[0_0_0_3px_var(--tint)]">
 				<Search className="size-4 flex-none" strokeWidth={2.2} />
@@ -246,14 +251,14 @@ const AppSearch = observer(() => {
 						if (window.matchMedia("(max-width: 859px)").matches) event.currentTarget.blur();
 					}}
 					enterKeyHint="search"
-					placeholder={officials ? "Official name" : "Company name"}
-					aria-label={officials ? "Official name" : "Company name"}
+					placeholder={officials ? t("search.officialName") : t("search.companyName")}
+					aria-label={officials ? t("search.officialName") : t("search.companyName")}
 					className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
 				/>
 				{typed !== "" && (
 					<button
 						type="button"
-						aria-label="Clear"
+						aria-label={t("search.clear")}
 						onClick={() => {
 							session.clearQuery();
 							input.current?.focus();
@@ -281,9 +286,9 @@ const AppSearch = observer(() => {
 			{view.status === "idle" && recentSearches.list.length > 0 && (
 				<div>
 					<div className={`${countLabel} flex items-center justify-between gap-3`}>
-						<span>Recent</span>
+						<span>{t("search.recent")}</span>
 						<button type="button" onClick={recentSearches.clear} className={`${textLink} text-[12.5px]`}>
-							Clear
+							{t("search.clear")}
 						</button>
 					</div>
 					<div className={`${box} app-rows py-[5px]`}>
@@ -299,8 +304,8 @@ const AppSearch = observer(() => {
 								</button>
 								<button
 									type="button"
-									aria-label={`Remove ${text} from recent`}
-									title="Remove"
+									aria-label={t("search.removeRecent", { text })}
+									title={t("search.remove")}
 									onClick={() => recentSearches.remove(text)}
 									className="mr-1 grid size-10 flex-none cursor-pointer place-items-center text-faint hover:text-foreground min-[860px]:size-7"
 								>
@@ -312,16 +317,16 @@ const AppSearch = observer(() => {
 				</div>
 			)}
 
-			{view.status === "too-short" && <div className={`${note} py-[22px]`}>Enter at least {MIN_QUERY_LENGTH} characters.</div>}
+			{view.status === "too-short" && <div className={`${note} py-[22px]`}>{t("search.tooShort", { count: MIN_QUERY_LENGTH })}</div>}
 
 			{view.status === "loading" && (
 				<div>
-					<div className={countLabel}>Searching…</div>
+					<div className={countLabel}>{t("search.searching")}</div>
 					<Loading className="h-40" />
 				</div>
 			)}
 
-			{view.status === "error" && <Failed onRetry={session.retry}>Something went wrong while searching.</Failed>}
+			{view.status === "error" && <Failed onRetry={session.retry}>{t("search.failed")}</Failed>}
 
 			{view.status === "empty" && (
 				<div>
@@ -334,7 +339,7 @@ const AppSearch = observer(() => {
 							onClick={() => session.selectStatusFilter("all")}
 							className={`mx-1 -mt-3.5 block cursor-pointer rounded-full bg-field px-3.5 text-[13px] font-medium text-primary-text ${tall}`}
 						>
-							Show all statuses
+							{t("search.allStatuses")}
 						</button>
 					)}
 					{!officials && session.sectorFilter !== "all" && (
@@ -343,7 +348,7 @@ const AppSearch = observer(() => {
 							onClick={() => session.selectSectorFilter("all")}
 							className={`mx-1 mt-2 block cursor-pointer rounded-full bg-field px-3.5 text-[13px] font-medium text-primary-text ${tall}`}
 						>
-							Show all sectors
+							{t("search.allSectors")}
 						</button>
 					)}
 				</div>
@@ -373,7 +378,7 @@ const AppSearch = observer(() => {
 			{view.status === "results" && view.entityType === "official" && (
 				<div onClickCapture={remember}>
 					<div className={countLabel}>
-						{found.length} {found.length === 1 ? "official" : "officials"}
+						{t("search.officialCount", { count: found.length })}
 					</div>
 					<div className={`${box} app-rows py-[5px]`}>
 						{found.map((official) => (
@@ -395,7 +400,7 @@ const AppSearch = observer(() => {
 					</div>
 					{view.truncated && (
 						<p className="mx-1 mt-2.5 mb-0 text-[12.5px] text-muted-foreground">
-							Showing the first {OFFICIAL_RESULT_CAP} matches. Add more of the name to narrow it down.
+							{t("search.truncated", { count: OFFICIAL_RESULT_CAP })}
 						</p>
 					)}
 				</div>

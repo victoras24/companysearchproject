@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { observer } from "mobx-react";
+import { Trans, useTranslation } from "react-i18next";
 import { Info, Loader2, Radar, RotateCw } from "lucide-react";
 import { auth } from "@/auth";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -13,20 +14,14 @@ import { checkLine, dayText, tracking } from "./index";
 import type { ChangeKind, TrackableOrganisation, TrackedDetails } from "./Tracking";
 import { TrackButton } from "./TrackButton";
 
-const KIND_LABELS: Record<ChangeKind, string> = {
-	filing: "Filing",
-	pending_service: "Pending service",
-	status: "Status",
-	official: "Official",
-	address: "Address",
-	name: "Name",
-};
+const KINDS: readonly ChangeKind[] = ["filing", "pending_service", "status", "official", "address", "name"];
 
 /**
  * The tracking part of an organisation's page: for a user tracking it, its changes, pending
  * services and filings; for anyone else, what tracking it would give them.
  */
 export const TrackedPanel = observer(({ organisation }: { organisation: TrackableOrganisation }) => {
+	const { t } = useTranslation("company");
 	const signedOut = auth.state.status === "signed-out";
 	const availability = tracking.availability(organisation);
 	const refusal = signedOut ? null : tracking.refusal(organisation);
@@ -36,10 +31,10 @@ export const TrackedPanel = observer(({ organisation }: { organisation: Trackabl
 		<Card>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-2">
-					<Radar className="h-5 w-5" /> Tracking
+					<Radar className="h-5 w-5" /> {t("trackedPanel.title")}
 				</CardTitle>
 				<CardDescription>
-					Filings, pending services and every change the registry records, checked every night.
+					{t("trackedPanel.lead")}
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-6">
@@ -54,8 +49,11 @@ export const TrackedPanel = observer(({ organisation }: { organisation: Trackabl
 								<Info className="h-4 w-4" />
 								<AlertDescription>
 									<span>
-										Paused: this organisation is over your plan's limit, so it is not checked and what is
-										shown may be out of date. See your <NavLink to="/app/tracking" className="underline">Tracking page</NavLink>.
+										<Trans
+											t={t}
+											i18nKey="trackedPanel.paused"
+											components={{ tracking: <NavLink to="/app/tracking" className="underline" /> }}
+										/>
 									</span>
 								</AlertDescription>
 							</Alert>
@@ -65,11 +63,11 @@ export const TrackedPanel = observer(({ organisation }: { organisation: Trackabl
 							<div className="space-y-4">
 								<Alert variant="destructive">
 									<Info className="h-4 w-4" />
-									<AlertDescription>Something went wrong while loading what was tracked.</AlertDescription>
+									<AlertDescription>{t("trackedPanel.failed")}</AlertDescription>
 								</Alert>
 								<Button variant="outline" onClick={() => tracking.open(organisation)}>
 									<RotateCw className="mr-2 h-4 w-4" />
-									Retry
+									{t("trackedPanel.retry")}
 								</Button>
 							</div>
 						)}
@@ -80,13 +78,20 @@ export const TrackedPanel = observer(({ organisation }: { organisation: Trackabl
 						<p className="text-muted-foreground">
 							{refusal ? (
 								<>
-									{refusal} See your <NavLink to="/app/tracking" className="underline">Tracking page</NavLink> and
-									the <NavLink to="/app/plans" className="underline">plans</NavLink>.
+									{refusal}{" "}
+									<Trans
+										t={t}
+										i18nKey="trackedPanel.seeMore"
+										components={{
+											tracking: <NavLink to="/app/tracking" className="underline" />,
+											plans: <NavLink to="/app/plans" className="underline" />,
+										}}
+									/>
 								</>
 							) : signedOut ? (
-								"Log in and track this organisation to see its filings and pending services, and every change from then on. One organisation is free."
+								t("trackedPanel.signedOut")
 							) : (
-								"Track this organisation to see its filings and pending services, and every change from now on."
+								t("trackedPanel.pitch")
 							)}
 						</p>
 						{!refusal && <TrackButton organisation={organisation} />}
@@ -98,6 +103,7 @@ export const TrackedPanel = observer(({ organisation }: { organisation: Trackabl
 });
 
 function Details({ details }: { details: TrackedDetails }) {
+	const { t } = useTranslation("company");
 	const check = checkLine(details);
 
 	if (details.firstCheckInProgress) {
@@ -117,27 +123,27 @@ function Details({ details }: { details: TrackedDetails }) {
 			{check && (
 				<Alert>
 					<Info className="h-4 w-4" />
-					<AlertDescription>{check}. The registry could not be read since.</AlertDescription>
+					<AlertDescription>{t("trackedPanel.registryUnread", { check })}</AlertDescription>
 				</Alert>
 			)}
 
 			<div className="space-y-2">
-				<h3 className="text-sm font-medium text-muted-foreground">Registry file last updated</h3>
-				<p>{dayText(details.fileLastUpdated) ?? "Not shown by the registry"}</p>
+				<h3 className="text-sm font-medium text-muted-foreground">{t("trackedPanel.fileUpdated")}</h3>
+				<p>{dayText(details.fileLastUpdated) ?? t("trackedPanel.notShown")}</p>
 			</div>
 
 			<Separator />
 
 			<div className="space-y-2">
-				<h3 className="text-sm font-medium text-muted-foreground">Changes</h3>
+				<h3 className="text-sm font-medium text-muted-foreground">{t("trackedPanel.changes")}</h3>
 				{details.changes.length === 0 ? (
-					<p className="text-muted-foreground">No changes recorded yet.</p>
+					<p className="text-muted-foreground">{t("trackedPanel.noChanges")}</p>
 				) : (
 					<ul className="space-y-3">
 						{details.changes.map((change, index) => (
 							<li key={index} className="flex items-start justify-between gap-4">
 								<div className="space-y-1">
-									<Badge variant="outline">{KIND_LABELS[change.kind] ?? change.kind}</Badge>
+									<Badge variant="outline">{KINDS.includes(change.kind) ? t(`trackedPanel.kind.${change.kind}`) : change.kind}</Badge>
 									<p>{change.detail}</p>
 								</div>
 								<span className="text-sm text-muted-foreground whitespace-nowrap">
@@ -152,16 +158,16 @@ function Details({ details }: { details: TrackedDetails }) {
 			<Separator />
 
 			<div className="space-y-2">
-				<h3 className="text-sm font-medium text-muted-foreground">Pending services</h3>
+				<h3 className="text-sm font-medium text-muted-foreground">{t("trackedPanel.pending")}</h3>
 				{details.pendingServices.length === 0 ? (
-					<p className="text-muted-foreground">None.</p>
+					<p className="text-muted-foreground">{t("trackedPanel.none")}</p>
 				) : (
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead>Service</TableHead>
-								<TableHead>Lodged</TableHead>
-								<TableHead>Application</TableHead>
+								<TableHead>{t("trackedPanel.service")}</TableHead>
+								<TableHead>{t("trackedPanel.lodged")}</TableHead>
+								<TableHead>{t("trackedPanel.application")}</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
@@ -180,17 +186,17 @@ function Details({ details }: { details: TrackedDetails }) {
 			<Separator />
 
 			<div className="space-y-2">
-				<h3 className="text-sm font-medium text-muted-foreground">Filings</h3>
+				<h3 className="text-sm font-medium text-muted-foreground">{t("trackedPanel.filings")}</h3>
 				{filings.length === 0 ? (
-					<p className="text-muted-foreground">None.</p>
+					<p className="text-muted-foreground">{t("trackedPanel.none")}</p>
 				) : (
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead>Form</TableHead>
-								<TableHead>Made up to</TableHead>
-								<TableHead>Service</TableHead>
-								<TableHead>Application</TableHead>
+								<TableHead>{t("trackedPanel.form")}</TableHead>
+								<TableHead>{t("trackedPanel.madeUpTo")}</TableHead>
+								<TableHead>{t("trackedPanel.service")}</TableHead>
+								<TableHead>{t("trackedPanel.application")}</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>

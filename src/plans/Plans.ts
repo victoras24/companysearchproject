@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { action, makeObservable, observable } from "mobx";
 import { currentLanguage, localeOf } from "@/i18n";
 import type { PlanName } from "@/tracking/Tracking";
@@ -42,7 +43,7 @@ export type Arrival =
 
 const PAID_PLANS: readonly string[] = ["basic", "starter", "pro"];
 
-const FAILED = "Something went wrong. Please try again.";
+const failed = () => i18n.t("plan.failed");
 
 /**
  * The plans on offer, and the way to the payment provider's pages: its payment page to start a
@@ -98,7 +99,7 @@ export class Plans {
 
   /** Takes back the cancellation of a plan that is ending. Nothing is opened: the user stays on the page. */
   keep = async (): Promise<Done> => {
-    if (this.pending !== null) return { ok: false, message: FAILED };
+    if (this.pending !== null) return { ok: false, message: failed() };
     this.setPending("keep");
 
     try {
@@ -108,7 +109,7 @@ export class Plans {
       return {
         ok: false,
         message:
-          error instanceof Error && error.message ? error.message : FAILED,
+          error instanceof Error && error.message ? error.message : failed(),
       };
     } finally {
       this.setPending(null);
@@ -125,7 +126,7 @@ export class Plans {
     what: Pending,
     open: () => Promise<{ url: string }>,
   ): Promise<Done> {
-    if (this.pending !== null) return { ok: false, message: FAILED };
+    if (this.pending !== null) return { ok: false, message: failed() };
     this.setPending(what);
 
     try {
@@ -137,7 +138,7 @@ export class Plans {
       return {
         ok: false,
         message:
-          error instanceof Error && error.message ? error.message : FAILED,
+          error instanceof Error && error.message ? error.message : failed(),
       };
     }
   }
@@ -148,8 +149,7 @@ export class Plans {
   }
 }
 
-export const planLabel = (plan: PlanName): string =>
-  ({ free: "Free", basic: "Basic", starter: "Starter", pro: "Pro" })[plan];
+export const planLabel = (plan: PlanName): string => i18n.t(`plan.${plan}`);
 
 /** The plans, smallest first. */
 const ORDER: readonly PlanName[] = ["free", "basic", "starter", "pro"];
@@ -195,45 +195,45 @@ export function arrivalNote(
   if (arrival.kind === "started")
     return current === null || current === "free"
       ? {
-          text: "Thank you. Your plan is being set up, which takes a moment.",
+          text: i18n.t("plan.settingUp"),
           waiting: true,
         }
       : {
-          text: `Thank you. You are on ${planLabel(current)}.`,
+          text: i18n.t("plan.thanks", { plan: planLabel(current) }),
           waiting: false,
         };
 
   if (arrival.kind === "changed")
     return current === arrival.to
-      ? { text: `You are now on ${planLabel(current)}.`, waiting: false }
+      ? { text: i18n.t("plan.nowOn", { plan: planLabel(current) }), waiting: false }
       : {
-          text: `Your plan is changing to ${planLabel(arrival.to)}, which takes a moment.`,
+          text: i18n.t("plan.changing", { plan: planLabel(arrival.to) }),
           waiting: true,
         };
 
   if (current === null)
-    return { text: "Your plan is cancelled.", waiting: false };
+    return { text: i18n.t("plan.cancelled"), waiting: false };
   return current === "free"
-    ? { text: "Your plan is cancelled. You are on Free.", waiting: false }
+    ? { text: i18n.t("plan.cancelledFree"), waiting: false }
     : {
-        text: `Your plan is cancelled. You keep ${planLabel(current)} until the end of the period you have paid for.`,
+        text: i18n.t("plan.cancelledKeep", { plan: planLabel(current) }),
         waiting: false,
       };
 }
 
 /** The day a cancelled plan ends: "Ends on 11 Nov 2026". */
 export function endText(endsAt: string): string {
-  const day = new Intl.DateTimeFormat("en-GB", {
+  const day = new Intl.DateTimeFormat(localeOf(currentLanguage()), {
     day: "numeric",
     month: "short",
     year: "numeric",
   }).format(new Date(endsAt));
-  return `Ends on ${day}`;
+  return i18n.t("plan.endsOn", { date: day });
 }
 
 /** "Free", or the month's price: "€9 a month". */
 export function priceText(offer: PlanOffer): string {
-  return offer.price ? `${amountText(offer)} a month` : "Free";
+  return offer.price ? i18n.t("plan.perMonth", { amount: amountText(offer) }) : planLabel("free");
 }
 
 /** The month's price alone, in the page's language: "€9" or "9 €"; "€0" for Free. */

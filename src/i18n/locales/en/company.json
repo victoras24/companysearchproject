@@ -80,5 +80,36 @@
 		"title": "Be told when this company changes.",
 		"text": "Track officials, addresses, names and status, with an email for every change. Your first tracked company is free.",
 		"logIn": "I already have an account"
+	},
+	"trackedPanel": {
+		"title": "Tracking",
+		"lead": "Filings, pending services and every change the registry records, checked every night.",
+		"paused": "Paused: this organisation is over your plan's limit, so it is not checked and what is shown may be out of date. See your <tracking>Tracking page</tracking>.",
+		"failed": "Something went wrong while loading what was tracked.",
+		"retry": "Retry",
+		"seeMore": "See your <tracking>Tracking page</tracking> and the <plans>plans</plans>.",
+		"signedOut": "Log in and track this organisation to see its filings and pending services, and every change from then on. One organisation is free.",
+		"pitch": "Track this organisation to see its filings and pending services, and every change from now on.",
+		"registryUnread": "{{check}}. The registry could not be read since.",
+		"fileUpdated": "Registry file last updated",
+		"notShown": "Not shown by the registry",
+		"changes": "Changes",
+		"noChanges": "No changes recorded yet.",
+		"pending": "Pending services",
+		"none": "None.",
+		"service": "Service",
+		"lodged": "Lodged",
+		"application": "Application",
+		"filings": "Filings",
+		"form": "Form",
+		"madeUpTo": "Made up to",
+		"kind": {
+			"filing": "Filing",
+			"pending_service": "Pending service",
+			"status": "Status",
+			"official": "Official",
+			"address": "Address",
+			"name": "Name"
+		}
 	}
 }

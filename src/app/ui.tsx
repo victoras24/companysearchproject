@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { ChevronLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { statusGroupOf, statusLabel } from "@/organisation/organisation";
 import { statusDotClass } from "@/site/ui";
@@ -179,11 +180,12 @@ export function EmptyCard({ title, children, className = "mt-5" }: { title: stri
 
 /** What went wrong, with a way to try again. */
 export function Failed({ children, onRetry, className = "mt-5" }: { children: ReactNode; onRetry: () => void; className?: string }) {
+	const { t } = useTranslation("app");
 	return (
 		<div role="alert" className={`${box} px-5 py-10 text-center ${className}`}>
 			<p className="m-0 text-[14px] text-muted-foreground">{children}</p>
 			<button type="button" onClick={onRetry} className={`${pill()} mt-4`}>
-				Try again
+				{t("tryAgain")}
 			</button>
 		</div>
 	);
@@ -192,7 +194,8 @@ export function Failed({ children, onRetry, className = "mt-5" }: { children: Re
 /** The screen this one was opened from: the Overview, for one opened by its address. */
 export function useOrigin(): Origin {
 	const location = useLocation();
-	return (location.state as { from?: Origin } | null)?.from ?? { to: APP.home, label: "Overview" };
+	const { t } = useTranslation("app");
+	return (location.state as { from?: Origin } | null)?.from ?? { to: APP.home, label: t("shell.overview") };
 }
 
 /** The way back to the screen this one was opened from, named after it. */
