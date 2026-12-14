@@ -1,0 +1,84 @@
+{
+	"tabs": {
+		"overview": "Overview",
+		"people": "Key people",
+		"related": "Related",
+		"tracking": "Tracking"
+	},
+	"locked": {
+		"address": "Address",
+		"country": "Country",
+		"appointed": "Appointed",
+		"previousAddress": "Previous address"
+	},
+	"notFound": {
+		"title": "Company not found",
+		"text": "No company found for {{typeCode}} {{registrationNo}}."
+	},
+	"error": "Something went wrong while loading this company.",
+	"incorporatedOn": "Incorporated on {{date}}",
+	"info": {
+		"title": "Company information",
+		"registrationNumber": "Registration number",
+		"registrationDate": "Registration date",
+		"type": "Type",
+		"status": "Status",
+		"activity": "Activity",
+		"certificate": "Certificate of Economic Activity",
+		"address": "Registered address"
+	},
+	"officials_one": "Official",
+	"officials_other": "Officials",
+	"relatedEntities": "Potentially related entities",
+	"people": {
+		"title": "Key people",
+		"lead": "Officials and key individuals involved with the company.",
+		"none": "No officials data available",
+		"inReport": "Addresses, countries and appointment dates are included in the Full Company Report.",
+		"order": "Order report"
+	},
+	"related": {
+		"lead": "Companies where {{name}} holds an official position.",
+		"position": "Official position: {{position}}",
+		"none": "No related data available"
+	},
+	"report": {
+		"name": "Full Company Report",
+		"perCompany": "per company",
+		"delivery": "Delivered within one business day, with a summary from our research team.",
+		"shareholders": "Current and historical shareholders with addresses",
+		"documents": "Complete company documents and filings",
+		"history": "Historical changes, previous names and mortgages",
+		"goToCheckout": "In cart ✓ · Go to checkout",
+		"order": "Order Full Company Report",
+		"guest": "Guest checkout · no account needed"
+	},
+	"teaser": {
+		"history": "Change history",
+		"sample": {
+			"director": {
+				"title": "Director appointed",
+				"detail": "Elena Charalambous",
+				"day": "12 Oct"
+			},
+			"office": {
+				"title": "Registered office changed",
+				"detail": "Nicosia → Limassol",
+				"day": "28 Sep"
+			},
+			"secretary": {
+				"title": "Secretary resigned",
+				"detail": "Pafos Secretarial Ltd",
+				"day": "03 Sep"
+			},
+			"name": {
+				"title": "Name changed",
+				"detail": "from Aegean Maritime Ltd",
+				"day": "14 Jul"
+			}
+		},
+		"title": "Be told when this company changes.",
+		"text": "Track officials, addresses, names and status, with an email for every change. Your first tracked company is free.",
+		"logIn": "I already have an account"
+	}
+}

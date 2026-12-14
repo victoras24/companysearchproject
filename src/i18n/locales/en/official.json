@@ -1,0 +1,18 @@
+{
+	"eyebrow": "Official",
+	"appearsIn_one": "Appears in {{count}} Cyprus company",
+	"appearsIn_other": "Appears in {{count}} Cyprus companies",
+	"allCompanies": "All companies",
+	"nameOnly": "Companies are matched by name only. We can't confirm that people with the same or similar names are the same person.",
+	"linked": "Linked companies",
+	"as": "As {{position}}",
+	"filter": "Filter companies",
+	"addReport": "Add report · {{price}}",
+	"none": "No related data available",
+	"noMatch": "No companies match “{{text}}”.",
+	"track": {
+		"title": "Know when their companies change",
+		"text": "Track any of these companies in the free web app and get an email for every change.",
+		"open": "Open tracking"
+	}
+}

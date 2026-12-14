@@ -2,6 +2,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import { toast } from "sonner";
 import { Loader2, Radio } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { auth } from "@/auth";
 import { promptSignUp } from "@/auth/promptSignUp";
 import {
@@ -30,6 +31,7 @@ type Props = {
  * user is told what a free account would give them.
  */
 export const TrackButton = observer(({ organisation, compact = false }: Props) => {
+	const { t } = useTranslation();
 	const [asking, setAsking] = useState<"track" | "untrack" | null>(null);
 
 	const signedOut = auth.state.status === "signed-out";
@@ -39,17 +41,17 @@ export const TrackButton = observer(({ organisation, compact = false }: Props) =
 	const refusal = tracking.refusal(organisation);
 	const trackWarning = tracking.trackWarning(organisation);
 	const untrackRefusal = tracked ? tracking.untrackRefusal : null;
-	const name = organisation.organisationName ?? "this organisation";
+	const name = organisation.organisationName ?? t("track.thisOrganisation");
 
 	const track = async () => {
 		const result = await tracking.track(organisation);
-		if (result.ok) toast.success(`Tracking ${name}. Its first check takes about a minute.`);
+		if (result.ok) toast.success(t("track.started", { name }));
 		else toast.error(result.message);
 	};
 
 	const untrack = async () => {
 		const result = await tracking.untrack(organisation);
-		if (result.ok) toast.success(`Stopped tracking ${name}`);
+		if (result.ok) toast.success(t("track.stopped", { name }));
 		else toast.error(result.message);
 	};
 
@@ -59,7 +61,7 @@ export const TrackButton = observer(({ organisation, compact = false }: Props) =
 		event.stopPropagation();
 
 		if (signedOut) {
-			promptSignUp("Create a free account to track companies and get email alerts.");
+			promptSignUp(t("signUpPrompt.track"));
 		} else if (tracked) {
 			setAsking("untrack");
 		} else if (trackWarning) {
@@ -70,10 +72,10 @@ export const TrackButton = observer(({ organisation, compact = false }: Props) =
 	};
 
 	const title = signedOut
-		? "Be told when this organisation changes"
+		? t("track.hint")
 		: tracked
-			? (untrackRefusal ?? "Stop tracking")
-			: (refusal ?? "Be told when this organisation changes");
+			? (untrackRefusal ?? t("track.stop"))
+			: (refusal ?? t("track.hint"));
 	const disabled =
 		busy || (!signedOut && (refusal !== null || untrackRefusal !== null || availability === "unknown"));
 
@@ -89,7 +91,7 @@ export const TrackButton = observer(({ organisation, compact = false }: Props) =
 					className={actionPill({ compact, on: tracked })}
 				>
 					{busy ? <Loader2 className="size-4 animate-spin" /> : <Radio className="size-4" />}
-					<span className={compact ? "hidden md:inline" : undefined}>{tracked ? "Tracking" : "Track"}</span>
+					<span className={compact ? "hidden md:inline" : undefined}>{tracked ? t("track.tracking") : t("track.track")}</span>
 				</button>
 			</span>
 
@@ -97,16 +99,16 @@ export const TrackButton = observer(({ organisation, compact = false }: Props) =
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							{asking === "untrack" ? `Stop tracking ${name}?` : `Track ${name}?`}
+							{asking === "untrack" ? t("track.askStop", { name }) : t("track.askTrack", { name })}
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							{asking === "untrack" ? tracking.untrackWarning : trackWarning}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogCancel>{t("track.cancel")}</AlertDialogCancel>
 						<AlertDialogAction onClick={asking === "untrack" ? untrack : track}>
-							{asking === "untrack" ? "Stop tracking" : "Track"}
+							{asking === "untrack" ? t("track.stop") : t("track.track")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

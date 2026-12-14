@@ -74,7 +74,7 @@ describe("statusLine", () => {
 				statusText: "Struck off",
 				statusDate: "12/03/2019",
 			})
-		).toBe("Struck off · since March 12, 2019");
+		).toBe("Struck off · since 12 March 2019");
 	});
 
 	it("leaves the date out for a registered organisation", () => {
@@ -119,7 +119,7 @@ describe("statusLine", () => {
 
 describe("registrationDateText", () => {
 	it("formats the registry's DD/MM/YYYY", () => {
-		expect(registrationDateText("04/03/2019")).toBe("March 4, 2019");
+		expect(registrationDateText("04/03/2019")).toBe("4 March 2019");
 	});
 
 	it.each([null, undefined, "", "not a date", "31/02/2019"])(

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { observer } from "mobx-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { auth } from "@/auth";
 import { SessionLoader } from "@/auth/RequireUser";
 import { APP_HOME } from "@/site/SiteHeader";
@@ -11,18 +12,19 @@ import { APP_HOME } from "@/site/SiteHeader";
  * auth module picks the session up from the URL; this page only waits for the outcome.
  */
 const AuthCallback = observer(() => {
+	const { t } = useTranslation("auth");
 	const navigate = useNavigate();
 	const state = auth.state;
 
 	useEffect(() => {
 		if (state.status === "signed-in") {
-			toast.success(`Welcome ${state.profile.fullName || state.profile.email}!`);
+			toast.success(t("callback.welcome", { name: state.profile.fullName || state.profile.email }));
 			navigate(APP_HOME, { replace: true });
 		} else if (state.status === "signed-out") {
-			toast.error("Sign-in failed. Please try again.");
+			toast.error(t("callback.failed"));
 			navigate("/login", { replace: true });
 		}
-	}, [state, navigate]);
+	}, [state, navigate, t]);
 
 	return <SessionLoader />;
 });

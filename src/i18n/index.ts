@@ -13,13 +13,28 @@ import {
 } from "./languages";
 
 export * from "./languages";
-export { formatDate, formatNumber } from "./format";
+export { formatDate, formatLongDate, formatMoney, formatNumber, localeOf } from "./format";
 
-/** The English texts, bundled; Greek and Russian are downloaded only by those who read them. */
+/** The English texts of the site's shell and home page, bundled; every other text file is a download of its own. */
 export const englishResources = { common, home } as const;
 
-// Greek and Russian texts, each file a download of its own. English is bundled above.
-const translations = import.meta.glob<Record<string, unknown>>(["./locales/*/*.json", "!./locales/en/*.json"], { import: "default" });
+/** Every namespace, English, for the types; a page's namespace loads when the page first asks for it. */
+export type EnglishTexts = typeof englishResources & {
+	alerts: typeof import("./locales/en/alerts.json");
+	auth: typeof import("./locales/en/auth.json");
+	blog: typeof import("./locales/en/blog.json");
+	cart: typeof import("./locales/en/cart.json");
+	company: typeof import("./locales/en/company.json");
+	official: typeof import("./locales/en/official.json");
+};
+
+/** The namespaces every page needs, loaded before the first render. */
+export const STARTING_NAMESPACES = ["common", "home"] as const;
+
+// Each text file not bundled above is a download of its own.
+const translations = import.meta.glob<Record<string, unknown>>(["./locales/*/*.json", "!./locales/en/common.json", "!./locales/en/home.json"], {
+	import: "default",
+});
 
 const saved = () => {
 	try {
@@ -47,7 +62,7 @@ export async function startI18n(): Promise<Language> {
 			supportedLngs: ["en", "el", "ru"],
 			resources: { en: englishResources },
 			partialBundledLanguages: true,
-			ns: ["common", "home"],
+			ns: [...STARTING_NAMESPACES],
 			defaultNS: "common",
 			interpolation: { escapeValue: false },
 		});

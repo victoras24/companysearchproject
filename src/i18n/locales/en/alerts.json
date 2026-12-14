@@ -1,0 +1,8 @@
+{
+	"title": "Alert emails",
+	"working": "Turning your alert emails off...",
+	"off": "Your alert emails are now off.",
+	"offText": "We will not email you about changes in your tracked organisations any more. The changes still show on your <tracking>Tracking</tracking> page, and you can turn the emails back on in your <account>account settings</account>.",
+	"invalid": "This unsubscribe link is not valid, so nothing was changed. You can turn alert emails off in your <account>account settings</account>.",
+	"error": "Something went wrong and your alert emails are still on."
+}

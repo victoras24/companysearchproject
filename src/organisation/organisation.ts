@@ -1,4 +1,6 @@
 import moment from "moment";
+import i18n from "i18next";
+import { currentLanguage, formatLongDate } from "@/i18n";
 
 // Facts derived from an organisation's registry data. Every view that shows them uses these.
 // The backend decides each organisation's status group; this module only names and shows it.
@@ -40,13 +42,13 @@ export type OrganisationActivity = {
 	description: string | null;
 };
 
-const STATUS_LABELS: Record<StatusGroup, string> = {
-	registered: "Registered",
-	"at-risk": "At risk",
-	"in-liquidation": "In liquidation",
-	dissolved: "Dissolved",
-	unknown: "Unknown",
-};
+const STATUS_KEYS = {
+	registered: "status.registered",
+	"at-risk": "status.atRisk",
+	"in-liquidation": "status.inLiquidation",
+	dissolved: "status.dissolved",
+	unknown: "status.unknown",
+} as const satisfies Record<StatusGroup, string>;
 
 export function detailsPath(o: {
 	organisationTypeCode?: string | null;
@@ -69,10 +71,10 @@ export function statusGroupOf(o: { statusGroup?: string | null }): StatusGroup {
 }
 
 export function statusLabel(o: { statusGroup?: string | null }): string {
-	return STATUS_LABELS[statusGroupOf(o)];
+	return i18n.t(STATUS_KEYS[statusGroupOf(o)]);
 }
 
-// "Struck off · since March 12, 2019". A registered organisation's status date is its
+// "Struck off · since 12 March 2019"; the registry's status text stays as it is. A registered organisation's status date is its
 // registration date again, so it is left out; a line that would only repeat the badge is none.
 export function statusLine(o: {
 	statusGroup?: string | null;
@@ -81,24 +83,24 @@ export function statusLine(o: {
 }): string | null {
 	if (!o.statusText) return null;
 	const since = statusGroupOf(o) === "registered" ? null : dateText(o.statusDate);
-	if (since) return `${o.statusText} · since ${since}`;
+	if (since) return i18n.t("organisation.since", { status: o.statusText, date: since });
 	return o.statusText === statusLabel(o) ? null : o.statusText;
 }
 
 export function registrationDateText(raw: string | null | undefined): string {
-	return dateText(raw) ?? "Not available";
+	return dateText(raw) ?? i18n.t("organisation.notAvailable");
 }
 
 function dateText(raw: string | null | undefined): string | null {
-	const date = raw ? moment(raw, "DD/MM/YYYY", true) : null;
-	return date?.isValid() ? date.format("MMMM D, YYYY") : null;
+	const date = raw ? moment.utc(raw, "DD/MM/YYYY", true) : null;
+	return date?.isValid() ? formatLongDate(date.toDate(), currentLanguage()) : null;
 }
 
 export function registeredAddressText(
 	a: RegisteredAddress | null | undefined
 ): string {
 	const parts = [a?.street, a?.building, a?.territory].filter(Boolean);
-	return parts.length > 0 ? parts.join(" ") : "Address not available";
+	return parts.length > 0 ? parts.join(" ") : i18n.t("organisation.noAddress");
 }
 
 // "Other monetary intermediation · NACE 64.19", or null when CYSTAT lists no activity.

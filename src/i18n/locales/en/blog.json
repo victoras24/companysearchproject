@@ -1,0 +1,51 @@
+{
+	"eyebrow": "Blog",
+	"title": "Guides to the Cyprus company registry.",
+	"lead": "Due diligence, registry filings and company research, explained step by step.",
+	"read": "Read the guide",
+	"newsletter": {
+		"title": "Get new guides by email.",
+		"text": "Included with every free account."
+	},
+	"notFound": {
+		"title": "Article not found",
+		"text": "The blog post you're looking for doesn't exist."
+	},
+	"all": "All articles",
+	"back": "← All articles",
+	"posts": {
+		"cyprus-company-search-guide": {
+			"title": "How to Find Cyprus Company Information Online: Registrar Search & Audit Files",
+			"heading": "How to Find Cyprus Company Information Online",
+			"standfirst": "Registrar search and audit files: a complete step-by-step guide.",
+			"excerpt": "A step-by-step guide to accessing Cyprus company information through official registrar channels, including due diligence and competitive research.",
+			"category": "Guides",
+			"readTime": "8 min read",
+			"coverAlt": "Registry search results"
+		}
+	},
+	"guide": {
+		"whyTitle": "Why search for a Cyprus company?",
+		"why1": "One of the most common reasons is <strong>due diligence</strong>: investigating a business or individual before entering into a formal agreement. Reviewing a company's financial statements, key personnel and official filings helps assess its stability and credibility before an investment or partnership.",
+		"why2": "The registry is also valuable for <strong>competitive research</strong>. Filings and financial data of companies in the same industry give insight into their structure, performance and strategic direction.",
+		"howTitle": "How to find Cyprus company information",
+		"howLead": "Anyone can find Cyprus company information online within minutes.",
+		"steps": {
+			"1": "Search for the official Cyprus company registrar by typing \"Company Search Cyprus\".",
+			"2": "On the registrar's official page, click the \"e-search\" button.",
+			"3": "Click \"Study File\" in the top navigation bar.",
+			"4": "Log in to Cyprus Government e-Services, or follow the steps to create an account.",
+			"5": "You'll be taken to the search page. Enter the name of the company you want files for.",
+			"6": "Search, for example, for \"TEST\". Choose the company from the results table and click \"More details\".",
+			"7": "On the details page, choose the \"study file\" option and click \"Submit\" at the top right.",
+			"8": "On the next page, click \"E-search Basket\".",
+			"9": "Confirm the correct company is in the basket and click \"Submit\". If the basket doesn't load, refresh.",
+			"10": "Choose your preferred payment method and pay.",
+			"11": "You'll land in the workspace, where you can access the HE32, audit files (XACC) and other documents."
+		},
+		"stepAlt": "Registrar step {{number}}",
+		"important": "<strong>Important:</strong> you only have access for 24 hours, so download every document you need. After that, the workspace closes.",
+		"ctaEyebrow": "Or skip the steps",
+		"ctaTitle": "Search the registry and order a Full Company Report in minutes."
+	}
+}

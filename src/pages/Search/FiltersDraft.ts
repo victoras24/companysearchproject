@@ -1,4 +1,5 @@
 import { action, makeObservable, observable } from "mobx";
+import i18n from "i18next";
 import type { SectorFilter, StatusFilter } from "@/pages/Search/SearchSession";
 
 export type Filters = { statusFilter: StatusFilter; sectorFilter: SectorFilter };
@@ -74,8 +75,8 @@ export class FiltersDraft {
 
 	get showText(): string {
 		const total = this.total;
-		if (total === null) return "Show results";
-		return `Show ${total} ${total === 1 ? "company" : "companies"}`;
+		if (total === null) return i18n.t("filters.showResults");
+		return i18n.t("filters.showCompanies", { count: total });
 	}
 
 	private recount() {

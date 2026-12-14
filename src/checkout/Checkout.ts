@@ -1,4 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
+import i18n from "i18next";
+import { currentLanguage, formatMoney } from "@/i18n";
 
 /** What names an organisation in an order: its type code together with its registration number. */
 export type CheckoutItem = { organisationTypeCode: string; registrationNo: string };
@@ -16,8 +18,6 @@ export type CheckoutState =
 	| { status: "idle" }
 	| { status: "pending" }
 	| { status: "failed"; message: string };
-
-const COULD_NOT_START = "We couldn't start checkout. Please try again.";
 
 /**
  * Checking out a cart, and the price of a report. Checking out makes an order on the backend and
@@ -65,7 +65,7 @@ export class Checkout {
 			);
 			this.redirect(url);
 		} catch {
-			this.setState({ status: "failed", message: COULD_NOT_START });
+			this.setState({ status: "failed", message: i18n.t("checkout.couldNotStart") });
 		}
 	};
 
@@ -78,18 +78,13 @@ export class Checkout {
 	}
 }
 
-/** A price times a number of reports as text, e.g. "€40.00". */
-export const formatPrice = (price: Price, reports = 1) =>
-	new Intl.NumberFormat("en-IE", { style: "currency", currency: price.currency.toUpperCase() }).format(
-		price.amount * reports
-	);
+/** A price times a number of reports as text in the page's language, e.g. "€40.00" or "40,00 €". */
+export const formatPrice = (price: Price, reports = 1) => formatMoney(price.amount * reports, price.currency, currentLanguage());
 
 const VAT_RATE = 0.19;
 
 /** The VAT inside a price that already includes it, for a number of reports, e.g. "€6.38". */
 export const formatVatIncluded = (price: Price, reports = 1) => {
 	const total = price.amount * reports;
-	return new Intl.NumberFormat("en-IE", { style: "currency", currency: price.currency.toUpperCase() }).format(
-		total - total / (1 + VAT_RATE)
-	);
+	return formatMoney(total - total / (1 + VAT_RATE), price.currency, currentLanguage());
 };

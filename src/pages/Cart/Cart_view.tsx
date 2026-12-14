@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { observer } from "mobx-react";
 import { FileText, Lock, Plus, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 import { search } from "@/api/searchApi";
 import { checkout, formatPrice, formatVatIncluded, reportPrice } from "@/checkout";
 import { useCartStore } from "@/context/CartStore";
@@ -13,11 +15,7 @@ import { StatusBadge } from "@/site/StatusBadge";
 import { eyebrow, primaryPill } from "@/site/ui";
 import { ReportSuggestions } from "./ReportSuggestions";
 
-const STEPS = [
-	["Pay securely on Stripe", "Card, Apple Pay or Google Pay. Your receipt and VAT invoice arrive by email."],
-	["Our team researches", "We pull the latest registry documents and write a short summary."],
-	["Report in your inbox", "Delivered as a PDF within one business day."],
-] as const;
+const STEPS = ["pay", "research", "deliver"] as const;
 
 // How long a removed item takes to slide away and its row to close.
 const REMOVE_MS = 480;
@@ -27,10 +25,12 @@ const idOf = (item: ICartItem) => `${item.organisationTypeCode}/${item.registrat
 /** "Incorporated 2014", from the registry's DD/MM/YYYY. */
 const incorporated = (registrationDate?: string | null) => {
 	const year = registrationDate?.match(/(\d{4})$/)?.[1];
-	return year ? `Incorporated ${year}` : null;
+	return year ? i18n.t("cart:incorporated", { year }) : null;
 };
 
 const Cart = observer(() => {
+	const { t } = useTranslation("cart");
+	const { t: tc } = useTranslation();
 	const cartStore = useCartStore();
 	const [removing, setRemoving] = useState<string | null>(null);
 	const [suggestions] = useState(
@@ -80,7 +80,7 @@ const Cart = observer(() => {
 		suggestions.clear();
 	};
 
-	const header = { only: { to: "/", label: "Continue searching" } };
+	const header = { only: { to: "/", label: tc("page.continueSearching") } };
 	const main = "mx-auto w-full max-w-[1200px] px-[clamp(16px,4vw,28px)] pt-[clamp(28px,5vw,52px)] pb-[88px]";
 
 	if (reports === 0) {
@@ -91,13 +91,13 @@ const Cart = observer(() => {
 						<FileText className="size-[26px]" />
 					</div>
 					<h1 className="mt-[22px] mb-0 font-display text-[clamp(28px,4vw,38px)] font-semibold tracking-[-0.03em]">
-						Your cart is empty
+						{t("empty.title")}
 					</h1>
 					<p className="mt-2.5 mb-0 text-[15.5px] leading-[1.55] text-muted-foreground">
-						Find a company and add its Full Company Report for {reportPrice()}.
+						{t("empty.text", { price: reportPrice() })}
 					</p>
 					<Link to="/" className={`${primaryPill} mt-6 px-[22px] py-[13px] text-[15px]`}>
-						Search companies
+						{tc("page.searchCompanies")}
 					</Link>
 				</Rise>
 			</SitePage>
@@ -107,9 +107,9 @@ const Cart = observer(() => {
 	return (
 		<SitePage header={header} className={main}>
 			<Rise>
-				<div className={eyebrow}>Full Company Reports</div>
+				<div className={eyebrow}>{t("eyebrow")}</div>
 				<h1 className="mt-2.5 mb-0 font-display text-[clamp(34px,5vw,56px)] leading-[1.02] font-semibold tracking-[-0.035em]">
-					Your cart
+					{t("title")}
 					<span className="ml-2.5 inline-grid h-[34px] min-w-[34px] place-items-center rounded-full bg-tint px-2.5 align-super text-[17px] leading-none font-semibold tracking-normal text-primary-text">
 						{reports}
 					</span>
@@ -141,7 +141,7 @@ const Cart = observer(() => {
 											<div className="min-w-0 flex-1">
 												<div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
 													{item.statusGroup && <StatusBadge organisation={item} />}
-													<span className="font-mono text-[12.5px] text-muted-foreground">Reg No {item.registrationNo}</span>
+													<span className="font-mono text-[12.5px] text-muted-foreground">{tc("organisation.regNo", { number: item.registrationNo })}</span>
 												</div>
 												<Link
 													to={path ?? "#"}
@@ -161,7 +161,7 @@ const Cart = observer(() => {
 													className="flex cursor-pointer items-center gap-[5px] py-1 text-[13.5px] text-muted-foreground hover:text-danger"
 												>
 													<Trash2 className="size-[13px]" strokeWidth={2.2} />
-													Remove
+													{t("remove")}
 												</button>
 											</div>
 										</div>
@@ -179,8 +179,8 @@ const Cart = observer(() => {
 							<input
 								value={suggestions.text}
 								onChange={(e) => suggestions.type(e.target.value)}
-								placeholder="Add another company by name"
-								aria-label="Add another company by name"
+								placeholder={t("addAnother")}
+								aria-label={t("addAnother")}
 								className="h-11 min-w-0 flex-1 border-0 bg-transparent text-[15.5px] text-ink outline-none placeholder:text-faint"
 							/>
 						</label>
@@ -196,11 +196,11 @@ const Cart = observer(() => {
 										<span className="min-w-0 flex-1">
 											<span className="block text-[15px] font-semibold text-ink">{company.organisationName}</span>
 											<span className="mt-0.5 block font-mono text-[12px] text-muted-foreground">
-												Reg No {company.registrationNo}
+												{tc("organisation.regNo", { number: company.registrationNo })}
 											</span>
 										</span>
 										<span className="text-[13.5px] font-semibold whitespace-nowrap text-primary-text">
-											Add · {reportPrice()}
+											{t("add", { price: reportPrice() })}
 										</span>
 									</button>
 								))}
@@ -211,23 +211,23 @@ const Cart = observer(() => {
 
 				<aside className="flex min-w-0 flex-col gap-3.5 min-[860px]:sticky min-[860px]:top-24">
 					<Rise delay={60} className="rounded-[26px] bg-primary p-[clamp(22px,4vw,30px)] text-white">
-						<div className="text-[13px] font-semibold tracking-[0.06em] text-on-primary-muted uppercase">Order summary</div>
+						<div className="text-[13px] font-semibold tracking-[0.06em] text-on-primary-muted uppercase">{t("summary")}</div>
 						<div className="mt-[18px] flex flex-col gap-2.5 text-[14.5px] text-on-primary-soft">
 							<div className="flex justify-between gap-3">
 								<span>
-									{reports === 1 ? "1 report" : `${reports} reports`}
+									{t("reports", { count: reports })}
 									{price && ` × ${formatPrice(price)}`}
 								</span>
 								<span className="text-white">{price ? formatPrice(price, reports) : "—"}</span>
 							</div>
 							<div className="flex justify-between gap-3">
-								<span>VAT 19% included</span>
+								<span>{t("vat")}</span>
 								<span className="text-white">{price ? formatVatIncluded(price, reports) : "—"}</span>
 							</div>
 						</div>
 						<div className="my-5 h-px bg-white/[0.18]" />
 						<div className="flex items-baseline justify-between gap-3">
-							<span className="text-[15px] text-on-primary-soft">Total</span>
+							<span className="text-[15px] text-on-primary-soft">{t("total")}</span>
 							<span className="font-display text-[46px] leading-none font-semibold tracking-[-0.035em]">
 								{price ? formatPrice(price, reports) : "—"}
 							</span>
@@ -238,7 +238,7 @@ const Cart = observer(() => {
 							onClick={() => checkout.checkOut(items)}
 							className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[14px] bg-white p-4 text-[16px] font-semibold text-[#0A3B2C] transition-[background-color,opacity] duration-200 hover:bg-[#E6F2EC] disabled:cursor-default disabled:opacity-70"
 						>
-							{pending ? "Redirecting to Stripe…" : "Continue to checkout"}
+							{pending ? t("redirecting") : t("continue")}
 							<span>→</span>
 						</button>
 						{state.status === "failed" && (
@@ -248,17 +248,17 @@ const Cart = observer(() => {
 						)}
 						<div className="mt-3.5 flex items-center justify-center gap-2 text-[13px] text-on-primary-muted">
 							<Lock className="size-[13px]" strokeWidth={2.2} />
-							Secure payment by Stripe · no account needed
+							{t("secure")}
 						</div>
 					</Rise>
 
 					<Rise delay={130} className="rounded-[24px] border border-border bg-surface p-[clamp(20px,3.5vw,26px)]">
-						<div className="font-display text-[17px] font-semibold">What happens next</div>
+						<div className="font-display text-[17px] font-semibold">{t("next")}</div>
 						<div className="mt-3.5 flex flex-col">
-							{STEPS.map(([title, body], i) => {
+							{STEPS.map((step, i) => {
 								const last = i === STEPS.length - 1;
 								return (
-									<div key={title} className="flex gap-3.5">
+									<div key={step} className="flex gap-3.5">
 										<div className="flex flex-none flex-col items-center">
 											<span className="grid size-7 flex-none place-items-center rounded-full bg-tint text-[13px] font-bold text-primary-text">
 												{i + 1}
@@ -273,8 +273,8 @@ const Cart = observer(() => {
 											</span>
 										</div>
 										<div className="pt-[3px] pb-[18px]">
-											<div className="text-[14.5px] font-semibold">{title}</div>
-											<div className="mt-0.5 text-[13.5px] leading-normal text-muted-foreground">{body}</div>
+											<div className="text-[14.5px] font-semibold">{t(`steps.${step}.title`)}</div>
+											<div className="mt-0.5 text-[13.5px] leading-normal text-muted-foreground">{t(`steps.${step}.body`)}</div>
 										</div>
 									</div>
 								);

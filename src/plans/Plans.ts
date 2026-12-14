@@ -1,4 +1,5 @@
 import { action, makeObservable, observable } from "mobx";
+import { currentLanguage, localeOf } from "@/i18n";
 import type { PlanName } from "@/tracking/Tracking";
 
 export type { PlanName };
@@ -235,10 +236,10 @@ export function priceText(offer: PlanOffer): string {
   return offer.price ? `${amountText(offer)} a month` : "Free";
 }
 
-/** The month's price alone, "€9"; "€0" for Free. */
+/** The month's price alone, in the page's language: "€9" or "9 €"; "€0" for Free. */
 export function amountText(offer: PlanOffer): string {
   const { amount, currency } = offer.price ?? { amount: 0, currency: "eur" };
-  return new Intl.NumberFormat("en-IE", {
+  return new Intl.NumberFormat(localeOf(currentLanguage()), {
     style: "currency",
     currency: currency.toUpperCase(),
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,

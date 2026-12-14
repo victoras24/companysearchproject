@@ -1,9 +1,9 @@
 import "i18next";
-import type { englishResources } from "./index";
+import type { EnglishTexts } from "./index";
 
 declare module "i18next" {
 	interface CustomTypeOptions {
 		defaultNS: "common";
-		resources: typeof englishResources;
+		resources: EnglishTexts;
 	}
 }

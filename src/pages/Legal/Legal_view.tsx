@@ -1,5 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
+import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/i18n";
 import { CookieSettingsLink } from "@/site/CookieBanner";
 import { Reveal, Rise } from "@/site/motion";
 import { SitePage } from "@/site/SitePage";
@@ -329,6 +331,9 @@ const switchLink = (on: boolean) =>
 export default function LegalPage({ doc }: { doc: LegalDoc }) {
 	const { title, lede, toc } = DOCS[doc];
 	const { hash } = useLocation();
+	const { t } = useTranslation();
+	// Until each translation has had a legal review, the legal pages are English only, and say so.
+	const english = useLanguage() === "en";
 
 	// A link such as /legal-disclaimer#cookies opens at that section.
 	useEffect(() => {
@@ -342,55 +347,62 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
 
 	return (
 		<SitePage
-			header={{ only: { to: "/", label: "Search companies" } }}
+			header={{ only: { to: "/", label: t("page.searchCompanies") } }}
 			className="mx-auto w-full max-w-[1200px] px-[clamp(16px,4vw,28px)] pt-[clamp(32px,6vw,64px)] pb-[88px]"
 		>
-			<Rise className="flex flex-col items-center text-center">
-				<div className={eyebrow}>Legal</div>
-				<h1 className="mt-2.5 mb-0 font-display text-[clamp(34px,5vw,56px)] leading-[1.04] font-semibold tracking-[-0.035em]">
-					{title}
-				</h1>
-				<p className="mt-3 mb-0 max-w-[480px] text-[16px] leading-[1.55] text-muted-foreground">{lede}</p>
-				<div className="mt-7 flex gap-1 rounded-full border border-border bg-surface p-1">
-					<Link to="/legal-disclaimer" className={switchLink(doc === "disclaimer")}>
-						Disclaimer
-					</Link>
-					<Link to="/terms" className={switchLink(doc === "terms")}>
-						Terms of Service
-					</Link>
-				</div>
-				<div className="mt-4 font-mono text-[12.5px] text-faint">Last updated {LAST_UPDATED}</div>
-			</Rise>
-
-			<div className="mx-auto mt-12 grid max-w-[1000px] grid-cols-1 items-start gap-10 min-[900px]:grid-cols-[220px_minmax(0,1fr)]">
-				<nav aria-label="On this page" className="sticky top-24 hidden flex-col gap-0.5 min-[900px]:flex">
-					<div className="px-3 pb-2.5 text-[12px] font-semibold tracking-[0.06em] text-faint uppercase">On this page</div>
-					{toc.map(([id, label]) => (
-						<button
-							key={id}
-							type="button"
-							onClick={() => goTo(id)}
-							className="cursor-pointer rounded-[10px] px-3 py-2 text-left text-[14px] leading-[1.35] text-text2 hover:bg-hover2 hover:text-ink"
-						>
-							{label}
-						</button>
-					))}
-				</nav>
-
-				<Rise key={doc} distance={16} className="min-w-0">
-					<article className="rounded-[28px] border border-border bg-surface p-[clamp(24px,5vw,48px)]">
-						{doc === "disclaimer" ? <Disclaimer /> : <Terms />}
-						<div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-divider pt-7">
-							<div>
-								<div className="text-[16px] font-semibold">Questions?</div>
-								<div className="mt-0.5 text-[14.5px] text-muted-foreground">We usually reply within one business day.</div>
-							</div>
-							<a href="mailto:support@companysearchcyprus.com" className={`${primaryPill} px-5 py-3 text-[15px]`}>
-								support@companysearchcyprus.com
-							</a>
-						</div>
-					</article>
+			{!english && (
+				<p role="note" className="mx-auto mt-0 mb-8 max-w-[560px] rounded-2xl border border-warn-border bg-warn-bg px-[18px] py-3 text-center text-[14.5px] text-warn-fg">
+					{t("legal.englishOnly")}
+				</p>
+			)}
+			<div lang="en">
+				<Rise className="flex flex-col items-center text-center">
+					<div className={eyebrow}>Legal</div>
+					<h1 className="mt-2.5 mb-0 font-display text-[clamp(34px,5vw,56px)] leading-[1.04] font-semibold tracking-[-0.035em]">
+						{title}
+					</h1>
+					<p className="mt-3 mb-0 max-w-[480px] text-[16px] leading-[1.55] text-muted-foreground">{lede}</p>
+					<div className="mt-7 flex gap-1 rounded-full border border-border bg-surface p-1">
+						<Link to="/legal-disclaimer" className={switchLink(doc === "disclaimer")}>
+							Disclaimer
+						</Link>
+						<Link to="/terms" className={switchLink(doc === "terms")}>
+							Terms of Service
+						</Link>
+					</div>
+					<div className="mt-4 font-mono text-[12.5px] text-faint">Last updated {LAST_UPDATED}</div>
 				</Rise>
+
+				<div className="mx-auto mt-12 grid max-w-[1000px] grid-cols-1 items-start gap-10 min-[900px]:grid-cols-[220px_minmax(0,1fr)]">
+					<nav aria-label="On this page" className="sticky top-24 hidden flex-col gap-0.5 min-[900px]:flex">
+						<div className="px-3 pb-2.5 text-[12px] font-semibold tracking-[0.06em] text-faint uppercase">On this page</div>
+						{toc.map(([id, label]) => (
+							<button
+								key={id}
+								type="button"
+								onClick={() => goTo(id)}
+								className="cursor-pointer rounded-[10px] px-3 py-2 text-left text-[14px] leading-[1.35] text-text2 hover:bg-hover2 hover:text-ink"
+							>
+								{label}
+							</button>
+						))}
+					</nav>
+
+					<Rise key={doc} distance={16} className="min-w-0">
+						<article className="rounded-[28px] border border-border bg-surface p-[clamp(24px,5vw,48px)]">
+							{doc === "disclaimer" ? <Disclaimer /> : <Terms />}
+							<div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-divider pt-7">
+								<div>
+									<div className="text-[16px] font-semibold">Questions?</div>
+									<div className="mt-0.5 text-[14.5px] text-muted-foreground">We usually reply within one business day.</div>
+								</div>
+								<a href="mailto:support@companysearchcyprus.com" className={`${primaryPill} px-5 py-3 text-[15px]`}>
+									support@companysearchcyprus.com
+								</a>
+							</div>
+						</article>
+					</Rise>
+				</div>
 			</div>
 		</SitePage>
 	);

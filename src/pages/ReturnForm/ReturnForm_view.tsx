@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { observer } from "mobx-react";
 import { Check, Mail, RefreshCw, X } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { auth } from "@/auth";
 import { routeFor } from "@/auth/credentials";
 import { SessionLoader } from "@/auth/RequireUser";
@@ -26,7 +27,11 @@ const ReturnForm = observer(() => {
 	return <GuestReturn />;
 });
 
+const SUPPORT = "support@companysearchcyprus.com";
+
 const GuestReturn = observer(() => {
+	const { t } = useTranslation("cart");
+	const { t: tc } = useTranslation();
 	const cartStore = useCartStore();
 	const [session] = useState(() => returningSession(cartStore.clearCart));
 
@@ -39,7 +44,7 @@ const GuestReturn = observer(() => {
 
 	const page = (content: React.ReactNode) => (
 		<SitePage
-			header={{ only: { to: "/", label: "Continue searching" } }}
+			header={{ only: { to: "/", label: tc("page.continueSearching") } }}
 			className="mx-auto w-full max-w-[1200px] px-[clamp(16px,4vw,28px)] pt-[clamp(28px,5vw,52px)] pb-[88px]"
 		>
 			<Rise className="mx-auto mt-[clamp(32px,8vw,80px)] max-w-[560px] text-center">{content}</Rise>
@@ -53,11 +58,11 @@ const GuestReturn = observer(() => {
 					<div className="mx-auto grid size-[72px] place-items-center rounded-full bg-tint text-primary-text">
 						<Mail className="size-[30px]" />
 					</div>
-					<h1 className={title}>Still confirming your payment</h1>
-					<p className={body}>Your payment is still being confirmed. Your invoice will follow by email.</p>
+					<h1 className={title}>{t("result.stillConfirming")}</h1>
+					<p className={body}>{t("result.stillConfirmingText")}</p>
 					<div className="mt-[26px] flex flex-wrap justify-center gap-2.5">
 						<Link to="/" className={outlinePill}>
-							Back to search
+							{t("result.backToSearch")}
 						</Link>
 					</div>
 				</>
@@ -66,31 +71,27 @@ const GuestReturn = observer(() => {
 					<div className="mx-auto grid size-[72px] place-items-center rounded-full bg-tint text-primary-text">
 						<RefreshCw className="size-[30px] animate-spin" />
 					</div>
-					<h1 className={title}>Confirming your payment…</h1>
+					<h1 className={title}>{t("result.confirming")}</h1>
 				</>
 			)
 		);
 	}
 
 	if (state.status === "paid") {
-		const one = state.items.length === 1;
+		const count = state.items.length;
+		const email = <span className="font-semibold break-all text-ink" />;
 		return page(
 			<>
 				<div className="csc-pop mx-auto grid size-[72px] place-items-center rounded-full bg-primary text-white">
 					<Check className="size-[30px]" strokeWidth={2.6} />
 				</div>
-				<h1 className={title}>Order confirmed</h1>
+				<h1 className={title}>{t("result.confirmed")}</h1>
 				<p className={body}>
-					We're preparing {one ? "your report" : `your ${state.items.length} reports`}. You'll receive{" "}
-					{one ? "it" : "them"}{" "}
 					{state.buyerEmail ? (
-						<>
-							at <span className="font-semibold break-all text-ink">{state.buyerEmail}</span>
-						</>
+						<Trans t={t} i18nKey="result.preparingTo" count={count} values={{ email: state.buyerEmail }} components={{ email }} />
 					) : (
-						"by email"
-					)}{" "}
-					within one business day.
+						t("result.preparing", { count })
+					)}
 				</p>
 				{state.items.length > 0 && (
 					<div className="mt-7 rounded-[22px] border border-border bg-surface px-[22px] py-1.5 text-left">
@@ -101,19 +102,19 @@ const GuestReturn = observer(() => {
 							>
 								<div className="min-w-0 flex-1 text-[15px] font-semibold">{item.organisationName}</div>
 								<span className="rounded-full bg-tint px-2.5 py-[5px] text-[12.5px] font-semibold whitespace-nowrap text-primary-text">
-									In preparation
+									{t("result.inPreparation")}
 								</span>
 							</div>
 						))}
 					</div>
 				)}
-				<div className="mt-3.5 font-mono text-[13px] text-faint">Your invoice is on its way by email</div>
+				<div className="mt-3.5 font-mono text-[13px] text-faint">{t("result.invoice")}</div>
 				<div className="mt-[26px] flex flex-wrap justify-center gap-2.5">
 					<Link to="/" className={outlinePill}>
-						Back to search
+						{t("result.backToSearch")}
 					</Link>
 					<Link to="/signup" className={`${primaryPill} px-5 py-3 text-[15px]`}>
-						Track these companies free
+						{t("result.trackFree")}
 					</Link>
 				</div>
 			</>
@@ -126,17 +127,14 @@ const GuestReturn = observer(() => {
 				<div className="mx-auto grid size-[72px] place-items-center rounded-full bg-danger-tint text-danger">
 					<X className="size-[30px]" strokeWidth={2.6} />
 				</div>
-				<h1 className={title}>Payment canceled</h1>
-				<p className={body}>
-					Your payment was canceled and nothing was charged. Your reports are still in your cart, ready whenever
-					you are.
-				</p>
+				<h1 className={title}>{t("result.canceled")}</h1>
+				<p className={body}>{t("result.canceledText")}</p>
 				<div className="mt-[26px] flex flex-wrap justify-center gap-2.5">
 					<Link to="/" className={outlinePill}>
-						Back to search
+						{t("result.backToSearch")}
 					</Link>
 					<Link to="/cart" className={`${primaryPill} px-5 py-3 text-[15px]`}>
-						Back to cart
+						{t("result.backToCart")}
 					</Link>
 				</div>
 			</>
@@ -148,17 +146,18 @@ const GuestReturn = observer(() => {
 			<div className="mx-auto grid size-[72px] place-items-center rounded-full bg-tint text-primary-text">
 				<RefreshCw className="size-[30px]" />
 			</div>
-			<h1 className={title}>Something went wrong</h1>
+			<h1 className={title}>{t("result.unknown")}</h1>
 			<p className={body}>
-				We couldn't determine your payment status. Please contact{" "}
-				<a href="mailto:support@companysearchcyprus.com" className="font-semibold text-primary-text">
-					support@companysearchcyprus.com
-				</a>{" "}
-				if you need assistance.
+				<Trans
+					t={t}
+					i18nKey="result.unknownText"
+					values={{ email: SUPPORT }}
+					components={{ email: <a href={`mailto:${SUPPORT}`} className="font-semibold text-primary-text" /> }}
+				/>
 			</p>
 			<div className="mt-[26px] flex flex-wrap justify-center gap-2.5">
 				<Link to="/" className={outlinePill}>
-					Back to search
+					{t("result.backToSearch")}
 				</Link>
 			</div>
 		</>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { observer } from "mobx-react";
 import { ExternalLink, Lock } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { auth } from "@/auth";
 import { activityCertificateUrl, lookup } from "@/api/organisationApi";
 import { checkout, reportPrice } from "@/checkout";
@@ -31,21 +32,20 @@ import { OrganisationRecordLoader } from "./OrganisationRecordLoader";
 
 type Tab = "overview" | "people" | "related" | "tracking";
 
-const TABS: Array<[Tab, string]> = [
-	["overview", "Overview"],
-	["people", "Key people"],
-	["related", "Related"],
-	["tracking", "Tracking"],
-];
+const TABS: Tab[] = ["overview", "people", "related", "tracking"];
 
 // What the registry holds about an official that only the report shows.
-const LOCKED_FIELDS = ["Address", "Country", "Appointed", "Previous address"];
+const LOCKED_FIELDS = ["address", "country", "appointed", "previousAddress"] as const;
+
+const REPORT_CONTENTS = ["shareholders", "documents", "history"] as const;
 
 const card = "mt-4 rounded-[24px] border border-border bg-surface p-[clamp(20px,4vw,32px)]";
 const cardTitle = "font-display text-[20px] font-semibold";
 const fieldLabel = "text-[13px] font-medium text-muted-foreground";
 
 const OrganisationDetails: React.FC = observer(() => {
+	const { t } = useTranslation("company");
+	const { t: tc } = useTranslation();
 	const { typeCode = "", registrationNo = "" } = useParams();
 	const navigate = useNavigate();
 	const [loader] = useState(() => new OrganisationRecordLoader({ lookup }));
@@ -108,9 +108,9 @@ const OrganisationDetails: React.FC = observer(() => {
 			<SitePage header={{ current: "search" }}>
 				<BackToSearchLink />
 				<div className={card}>
-					<div className={cardTitle}>Company not found</div>
+					<div className={cardTitle}>{t("notFound.title")}</div>
 					<p className="mt-1 mb-0 text-[14.5px] text-muted-foreground">
-						No company found for {view.typeCode} {view.registrationNo}.
+						{t("notFound.text", { typeCode: view.typeCode, registrationNo: view.registrationNo })}
 					</p>
 				</div>
 			</SitePage>
@@ -122,9 +122,9 @@ const OrganisationDetails: React.FC = observer(() => {
 			<SitePage header={{ current: "search" }}>
 				<BackToSearchLink />
 				<div role="alert" className={card}>
-					<div className={cardTitle}>Something went wrong while loading this company.</div>
+					<div className={cardTitle}>{t("error")}</div>
 					<button type="button" onClick={loader.retry} className={`${primaryPill} mt-4 cursor-pointer px-5 py-3 text-[15px]`}>
-						Try again
+						{tc("page.tryAgain")}
 					</button>
 				</div>
 			</SitePage>
@@ -182,13 +182,13 @@ const OrganisationDetails: React.FC = observer(() => {
 				<div className="min-w-0 flex-[1_1_520px]">
 					<div className="flex flex-wrap items-center gap-2.5">
 						<StatusBadge organisation={organisation} large />
-						<span className="font-mono text-[13px] text-muted-foreground">Reg No {organisation.registrationNo}</span>
+						<span className="font-mono text-[13px] text-muted-foreground">{tc("organisation.regNo", { number: organisation.registrationNo })}</span>
 					</div>
 					<h1 className="mt-3 mb-0 font-display text-[clamp(28px,4.4vw,48px)] leading-[1.06] font-semibold tracking-[-0.03em] text-balance">
 						{organisation.organisationName}
 					</h1>
 					<div className="mt-3 flex flex-wrap gap-x-[18px] gap-y-1.5 text-[15px] text-muted-foreground">
-						<span>Incorporated on {registrationDate}</span>
+						<span>{t("incorporatedOn", { date: registrationDate })}</span>
 						{address?.territory && <span>{address.territory}</span>}
 						{organisation.organisationType && <span>{organisation.organisationType}</span>}
 					</div>
@@ -203,7 +203,7 @@ const OrganisationDetails: React.FC = observer(() => {
 			<div className="mt-9 grid grid-cols-1 items-start gap-7 min-[860px]:grid-cols-[minmax(0,1fr)_360px]">
 				<Rise delay={120} className="min-w-0">
 					<div role="tablist" className="csc-no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-divider p-1">
-						{TABS.map(([id, label]) => (
+						{TABS.map((id) => (
 							<button
 								key={id}
 								type="button"
@@ -216,7 +216,7 @@ const OrganisationDetails: React.FC = observer(() => {
 										: "bg-transparent text-muted-foreground"
 								}`}
 							>
-								{label}
+								{t(`tabs.${id}`)}
 							</button>
 						))}
 					</div>
@@ -224,24 +224,24 @@ const OrganisationDetails: React.FC = observer(() => {
 					{activeTab === "overview" && (
 						<Rise key="overview" distance={16}>
 							<div className={card}>
-								<div className={cardTitle}>Company information</div>
+								<div className={cardTitle}>{t("info.title")}</div>
 								<div className="mt-[22px] grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-x-7 gap-y-[22px]">
 									<div>
-										<div className={fieldLabel}>Registration number</div>
-										<div className="mt-1.5 font-mono text-[15.5px]">{organisation.registrationNo || "Not available"}</div>
+										<div className={fieldLabel}>{t("info.registrationNumber")}</div>
+										<div className="mt-1.5 font-mono text-[15.5px]">{organisation.registrationNo || tc("organisation.notAvailable")}</div>
 									</div>
 									<div>
-										<div className={fieldLabel}>Registration date</div>
+										<div className={fieldLabel}>{t("info.registrationDate")}</div>
 										<div className="mt-1.5 text-[15.5px]">{registrationDate}</div>
 									</div>
 									{organisation.organisationType && (
 										<div>
-											<div className={fieldLabel}>Type</div>
+											<div className={fieldLabel}>{t("info.type")}</div>
 											<div className="mt-1.5 text-[15.5px]">{organisation.organisationType}</div>
 										</div>
 									)}
 									<div>
-										<div className={fieldLabel}>Status</div>
+										<div className={fieldLabel}>{t("info.status")}</div>
 										<div className="mt-1.5 flex items-center gap-2 text-[15.5px]">
 											<span className={`size-2 rounded-full ${statusDotClass[statusGroupOf(organisation)]}`} />
 											{statusLabel(organisation)}
@@ -251,32 +251,32 @@ const OrganisationDetails: React.FC = observer(() => {
 								{activity && (
 									<>
 										<div className="my-[26px] h-px bg-divider" />
-										<div className={fieldLabel}>Activity</div>
+										<div className={fieldLabel}>{t("info.activity")}</div>
 										<div className="mt-1.5 text-[15.5px] leading-normal">{activity}</div>
 										{certificateUrl && (
 											<a href={certificateUrl} target="_blank" rel="noopener" className={`${actionPill({ compact: true })} mt-3 inline-flex`}>
-												Certificate of Economic Activity
+												{t("info.certificate")}
 												<ExternalLink className="size-3.5" aria-hidden />
 											</a>
 										)}
 									</>
 								)}
 								<div className="my-[26px] h-px bg-divider" />
-								<div className={fieldLabel}>Registered address</div>
+								<div className={fieldLabel}>{t("info.address")}</div>
 								<div className="mt-1.5 text-[15.5px] leading-normal">{registeredAddressText(address)}</div>
 							</div>
 							<div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3">
-								{quickLink(officials.length, officials.length === 1 ? "Official" : "Officials", "people")}
-								{quickLink(related ? related.length : null, "Potentially related entities", "related")}
+								{quickLink(officials.length, t("officials", { count: officials.length }), "people")}
+								{quickLink(related ? related.length : null, t("relatedEntities"), "related")}
 							</div>
 						</Rise>
 					)}
 
 					{activeTab === "people" && (
 						<Rise key="people" distance={16} className={card}>
-							<div className={cardTitle}>Key people</div>
+							<div className={cardTitle}>{t("people.title")}</div>
 							<div className="mt-1 text-[14.5px] text-muted-foreground">
-								Officials and key individuals involved with the company.
+								{t("people.lead")}
 							</div>
 							{officials.length > 0 ? (
 								<div className="mt-3.5 flex flex-col">
@@ -298,7 +298,7 @@ const OrganisationDetails: React.FC = observer(() => {
 														className="inline-flex items-center gap-1.5 rounded-lg bg-field px-2.5 py-1.5 text-[12.5px] text-muted-foreground"
 													>
 														<Lock className="size-[11px]" strokeWidth={2.4} />
-														{field}
+														{t(`locked.${field}`)}
 													</span>
 												))}
 											</div>
@@ -306,14 +306,14 @@ const OrganisationDetails: React.FC = observer(() => {
 									))}
 								</div>
 							) : (
-								<div className="py-12 text-center text-[15px] text-muted-foreground">No officials data available</div>
+								<div className="py-12 text-center text-[15px] text-muted-foreground">{t("people.none")}</div>
 							)}
 							<div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tint2 px-[18px] py-4">
 								<span className="text-[14.5px] text-body2">
-									Addresses, countries and appointment dates are included in the Full Company Report.
+									{t("people.inReport")}
 								</span>
 								<button type="button" onClick={orderReport} className={`${primaryPill} cursor-pointer px-4 py-2.5 text-[14px] whitespace-nowrap`}>
-									{inCart ? "In cart ✓" : "Order report"}
+									{inCart ? tc("page.inCart") : t("people.order")}
 								</button>
 							</div>
 						</Rise>
@@ -321,9 +321,9 @@ const OrganisationDetails: React.FC = observer(() => {
 
 					{activeTab === "related" && (
 						<Rise key="related" distance={16} className={card}>
-							<div className={cardTitle}>Potentially related entities</div>
+							<div className={cardTitle}>{t("relatedEntities")}</div>
 							<div className="mt-1 text-[14.5px] text-muted-foreground">
-								Companies where {organisation.organisationName} holds an official position.
+								{t("related.lead", { name: organisation.organisationName })}
 							</div>
 							{related === null ? (
 								<div className="mt-5 space-y-3">
@@ -340,7 +340,7 @@ const OrganisationDetails: React.FC = observer(() => {
 												<div className="min-w-0 flex-1">
 													<div className="text-[15.5px] font-semibold">{appointment.organisationName}</div>
 													<div className="mt-[3px] text-[13.5px] text-muted-foreground">
-														Official position: {positionLabel(appointment.officialPosition)}
+														{t("related.position", { position: positionLabel(appointment.officialPosition) })}
 													</div>
 												</div>
 												{path && <span className="text-[18px] text-faint">→</span>}
@@ -359,7 +359,7 @@ const OrganisationDetails: React.FC = observer(() => {
 									})}
 								</div>
 							) : (
-								<div className="py-12 text-center text-[15px] text-muted-foreground">No related data available</div>
+								<div className="py-12 text-center text-[15px] text-muted-foreground">{t("related.none")}</div>
 							)}
 						</Rise>
 					)}
@@ -373,23 +373,19 @@ const OrganisationDetails: React.FC = observer(() => {
 
 				<Rise delay={200} className="min-w-0 min-[860px]:sticky min-[860px]:top-24">
 					<aside className="rounded-[26px] bg-primary p-[clamp(22px,4vw,30px)] text-white">
-						<div className="text-[13px] font-semibold tracking-[0.06em] text-on-primary-muted uppercase">Full Company Report</div>
+						<div className="text-[13px] font-semibold tracking-[0.06em] text-on-primary-muted uppercase">{t("report.name")}</div>
 						<div className="mt-3 flex flex-wrap items-baseline gap-1.5">
 							<span className="font-display text-[42px] leading-none font-semibold tracking-[-0.03em]">{reportPrice()}</span>
-							<span className="text-[14px] text-on-primary-soft">per company</span>
+							<span className="text-[14px] text-on-primary-soft">{t("report.perCompany")}</span>
 						</div>
 						<div className="mt-2.5 text-[14.5px] text-on-primary-soft">
-							Delivered within one business day, with a summary from our research team.
+							{t("report.delivery")}
 						</div>
 						<div className="mt-5 flex flex-col gap-2.5 text-[14.5px] leading-[1.4]">
-							{[
-								"Current and historical shareholders with addresses",
-								"Complete company documents and filings",
-								"Historical changes, previous names and mortgages",
-							].map((line) => (
+							{REPORT_CONTENTS.map((line) => (
 								<div key={line} className="flex gap-2.5">
 									<span className="text-[#9FE3C1]">✓</span>
-									{line}
+									{t(`report.${line}`)}
 								</div>
 							))}
 						</div>
@@ -400,9 +396,9 @@ const OrganisationDetails: React.FC = observer(() => {
 								inCart ? "bg-[#9FE3C1]" : "bg-white hover:bg-[#E6F2EC]"
 							}`}
 						>
-							{inCart ? "In cart ✓ · Go to checkout" : "Order Full Company Report"}
+							{inCart ? t("report.goToCheckout") : t("report.order")}
 						</button>
-						<div className="mt-3 text-center text-[13px] text-on-primary-muted">Guest checkout · no account needed</div>
+						<div className="mt-3 text-center text-[13px] text-on-primary-muted">{t("report.guest")}</div>
 					</aside>
 				</Rise>
 			</div>
@@ -410,11 +406,11 @@ const OrganisationDetails: React.FC = observer(() => {
 			{/* On a phone the report card is far down the page, so its price and button stay in reach. */}
 			<div className="fixed inset-x-0 bottom-0 z-[25] flex items-center gap-3 border-t border-border bg-[var(--header)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-[14px] min-[860px]:hidden">
 				<div className="min-w-0 flex-1">
-					<div className="text-[12.5px] text-muted-foreground">Full Company Report</div>
+					<div className="text-[12.5px] text-muted-foreground">{t("report.name")}</div>
 					<div className="font-display text-[20px] font-semibold">{reportPrice()}</div>
 				</div>
 				<button type="button" onClick={orderReport} className={`${primaryPill} cursor-pointer px-5 py-[13px] text-[14.5px] whitespace-nowrap`}>
-					{inCart ? "In cart ✓" : "Order report"}
+					{inCart ? tc("page.inCart") : t("people.order")}
 				</button>
 			</div>
 		</SitePage>
@@ -422,45 +418,41 @@ const OrganisationDetails: React.FC = observer(() => {
 });
 
 // A picture of what tracking shows, behind the invitation. Its changes are made up.
-const SAMPLE_CHANGES = [
-	["Director appointed", "Elena Charalambous", "12 Oct"],
-	["Registered office changed", "Nicosia → Limassol", "28 Sep"],
-	["Secretary resigned", "Pafos Secretarial Ltd", "03 Sep"],
-	["Name changed", "from Aegean Maritime Ltd", "14 Jul"],
-];
+const SAMPLE_CHANGES = ["director", "office", "secretary", "name"] as const;
 
 /** What a signed-out visitor sees in place of an organisation's tracked changes. */
 function TrackingTeaser() {
+	const { t } = useTranslation("company");
+	const { t: tc } = useTranslation();
 	return (
 		<div className="relative overflow-hidden rounded-[24px] border border-border bg-surface p-[clamp(20px,4vw,32px)]">
-			<div className={cardTitle}>Change history</div>
+			<div className={cardTitle}>{t("teaser.history")}</div>
 			<div aria-hidden className="pointer-events-none mt-4 flex flex-col gap-0.5 opacity-60 blur-[3px] select-none">
-				{SAMPLE_CHANGES.map(([title, detail, day], i) => (
-					<div key={title} className={`flex gap-3.5 rounded-[14px] p-3.5 ${i === 0 ? "bg-tint2" : ""}`}>
+				{SAMPLE_CHANGES.map((change, i) => (
+					<div key={change} className={`flex gap-3.5 rounded-[14px] p-3.5 ${i === 0 ? "bg-tint2" : ""}`}>
 						<span className={`mt-1.5 size-2 flex-none rounded-full ${i === 0 ? "bg-primary" : "bg-border-strong"}`} />
 						<div className="flex-1">
-							<div className="text-[14.5px] font-semibold">{title}</div>
-							<div className="mt-0.5 text-[13.5px] text-muted-foreground">{detail}</div>
+							<div className="text-[14.5px] font-semibold">{t(`teaser.sample.${change}.title`)}</div>
+							<div className="mt-0.5 text-[13.5px] text-muted-foreground">{t(`teaser.sample.${change}.detail`)}</div>
 						</div>
-						<span className={`font-mono text-[12px] ${i === 0 ? "text-primary-text" : "text-faint"}`}>{day}</span>
+						<span className={`font-mono text-[12px] ${i === 0 ? "text-primary-text" : "text-faint"}`}>{t(`teaser.sample.${change}.day`)}</span>
 					</div>
 				))}
 			</div>
 			<div className="absolute inset-x-4 top-[70px] bottom-4 grid place-items-center">
 				<div className="max-w-[380px] rounded-[22px] border border-border bg-surface p-[26px] text-center shadow-[0_30px_60px_-24px_rgba(15,31,25,0.3)]">
 					<div className="font-display text-[21px] leading-[1.2] font-semibold text-balance">
-						Be told when this company changes.
+						{t("teaser.title")}
 					</div>
 					<p className="mt-2.5 mb-0 text-[14.5px] leading-[1.55] text-muted-foreground">
-						Track officials, addresses, names and status, with an email for every change. Your first tracked
-						company is free.
+						{t("teaser.text")}
 					</p>
 					<div className="mt-[18px] flex flex-col gap-2">
 						<Link to="/signup" className={`${primaryPill} p-[13px] text-[15px]`}>
-							Create free account
+							{tc("page.createAccount")}
 						</Link>
 						<Link to="/login" className="p-1.5 text-[14px] text-text2 hover:text-ink">
-							I already have an account
+							{t("teaser.logIn")}
 						</Link>
 					</div>
 				</div>

@@ -4,7 +4,7 @@ import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import { auth } from "@/auth";
 import { checkout, reportPrice } from "@/checkout";
-import { planLabel, plans, priceText, type PlanOffer } from "@/plans";
+import { amountText, planLabel, plans, type PlanOffer } from "@/plans";
 import { Reveal } from "@/site/motion";
 import { eyebrow, primaryPill } from "@/site/ui";
 import type { NavId } from "@/site/SiteHeader";
@@ -110,7 +110,7 @@ export const PlansSection = observer(() => {
 			<div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-7 pb-6 md:gap-4 md:pb-0">
 				{offers.map((offer, i) => {
 					const popular = offer.plan === POPULAR;
-					const price = offer.price ? priceText(offer).replace(" a month", "") : "€0";
+					const price = amountText(offer);
 					return (
 						<div
 							key={offer.plan}

@@ -1,4 +1,5 @@
 import { checkoutApi } from "@/api/checkoutApi";
+import { currentLanguage, formatMoney } from "@/i18n";
 import { Checkout, formatPrice } from "./Checkout";
 import { ReturningSession } from "./ReturningSession";
 
@@ -21,7 +22,7 @@ export const returningSession = (emptyCart: () => void) =>
 	new ReturningSession({ port: checkoutApi, emptyCart });
 
 /** What a report costs when the backend has not said yet, for text that cannot wait for it. */
-const USUAL_PRICE = "€39.99";
+const usualPrice = () => formatMoney(39.99, "EUR", currentLanguage());
 
 /** One report's price as text. Read it inside an observer: it follows the backend's price once loaded. */
-export const reportPrice = () => (checkout.price ? formatPrice(checkout.price) : USUAL_PRICE);
+export const reportPrice = () => (checkout.price ? formatPrice(checkout.price) : usualPrice());

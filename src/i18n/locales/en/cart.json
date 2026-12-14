@@ -1,0 +1,54 @@
+{
+	"steps": {
+		"pay": {
+			"title": "Pay securely on Stripe",
+			"body": "Card, Apple Pay or Google Pay. Your receipt and VAT invoice arrive by email."
+		},
+		"research": {
+			"title": "Our team researches",
+			"body": "We pull the latest registry documents and write a short summary."
+		},
+		"deliver": {
+			"title": "Report in your inbox",
+			"body": "Delivered as a PDF within one business day."
+		}
+	},
+	"incorporated": "Incorporated {{year}}",
+	"empty": {
+		"title": "Your cart is empty",
+		"text": "Find a company and add its Full Company Report for {{price}}."
+	},
+	"eyebrow": "Full Company Reports",
+	"title": "Your cart",
+	"remove": "Remove",
+	"addAnother": "Add another company by name",
+	"add": "Add · {{price}}",
+	"summary": "Order summary",
+	"reports_one": "{{count}} report",
+	"reports_other": "{{count}} reports",
+	"vat": "VAT 19% included",
+	"total": "Total",
+	"redirecting": "Redirecting to Stripe…",
+	"continue": "Continue to checkout",
+	"secure": "Secure payment by Stripe · no account needed",
+	"next": "What happens next",
+	"result": {
+		"stillConfirming": "Still confirming your payment",
+		"stillConfirmingText": "Your payment is still being confirmed. Your invoice will follow by email.",
+		"backToSearch": "Back to search",
+		"confirming": "Confirming your payment…",
+		"confirmed": "Order confirmed",
+		"preparing_one": "We're preparing your report. You'll receive it by email within one business day.",
+		"preparing_other": "We're preparing your {{count}} reports. You'll receive them by email within one business day.",
+		"preparingTo_one": "We're preparing your report. You'll receive it at <email>{{email}}</email> within one business day.",
+		"preparingTo_other": "We're preparing your {{count}} reports. You'll receive them at <email>{{email}}</email> within one business day.",
+		"inPreparation": "In preparation",
+		"invoice": "Your invoice is on its way by email",
+		"trackFree": "Track these companies free",
+		"canceled": "Payment canceled",
+		"canceledText": "Your payment was canceled and nothing was charged. Your reports are still in your cart, ready whenever you are.",
+		"backToCart": "Back to cart",
+		"unknown": "Something went wrong",
+		"unknownText": "We couldn't determine your payment status. Please contact <email>{{email}}</email> if you need assistance."
+	}
+}

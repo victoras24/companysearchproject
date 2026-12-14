@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { observer } from "mobx-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, CircleAlert, Mail } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { auth } from "@/auth";
 import {
 	checkNewPassword,
@@ -23,18 +24,7 @@ export type AuthForm = "login" | "signup" | "forgot" | "reset";
 /** What the page shows: one of the forms, or what follows it. */
 type View = AuthForm | "sent" | "done" | "expired";
 
-const PERKS = [
-	["Track your first company free", "Get an email when its officials, address, name or status change."],
-	["Save and group companies", "Organise the companies you follow into your own groups."],
-	["All your reports in one place", "Every Full Company Report you buy, kept in your account."],
-] as const;
-
-const LABELS: Record<AuthForm, [string, string]> = {
-	login: ["Log in", "Logging in…"],
-	signup: ["Create free account", "Creating account…"],
-	forgot: ["Send reset link", "Sending…"],
-	reset: ["Update password", "Updating…"],
-};
+const PERKS = ["track", "save", "reports"] as const;
 
 const heading = "m-0 font-display text-[clamp(30px,4vw,40px)] leading-[1.05] font-semibold tracking-[-0.03em]";
 const lede = "mt-2.5 mb-0 text-[15.5px] leading-normal text-muted-foreground";
@@ -51,6 +41,7 @@ const outlinePill =
  * password that was changed) shows in its place.
  */
 const AuthPage = observer(({ form }: { form: AuthForm }) => {
+	const { t } = useTranslation("auth");
 	const navigate = useNavigate();
 	const location = useLocation();
 	const still = useReducedMotion();
@@ -156,7 +147,7 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 				<div className="flex items-center gap-4">
 					<Logo />
 					<Link to="/" className="ml-auto text-[14.5px] whitespace-nowrap text-text2 hover:text-ink">
-						Back to site
+						{t("backToSite")}
 					</Link>
 					<ThemeToggle />
 				</div>
@@ -171,29 +162,29 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 					>
 						{view === "login" && (
 							<>
-								<h1 className={heading}>Welcome back</h1>
-								<p className={lede}>Log in to your saved companies, groups and alerts.</p>
+								<h1 className={heading}>{t("login.title")}</h1>
+								<p className={lede}>{t("login.lead")}</p>
 							</>
 						)}
 						{view === "signup" && (
 							<>
-								<h1 className={heading}>Create your free account</h1>
-								<p className={lede}>Save, group and track Cyprus companies. No card needed.</p>
+								<h1 className={heading}>{t("signup.title")}</h1>
+								<p className={lede}>{t("signup.lead")}</p>
 							</>
 						)}
 						{view === "forgot" && (
 							<>
 								<Link to="/login" className="mb-[22px] inline-block text-[14.5px] text-muted-foreground hover:text-ink">
-									← Back to log in
+									{t("forgot.back")}
 								</Link>
-								<h1 className={heading}>Reset your password</h1>
-								<p className={lede}>Enter your email and we'll send you a link to choose a new one.</p>
+								<h1 className={heading}>{t("forgot.title")}</h1>
+								<p className={lede}>{t("forgot.lead")}</p>
 							</>
 						)}
 						{view === "reset" && (
 							<>
-								<h1 className={heading}>Choose a new password</h1>
-								<p className={lede}>At least 6 characters.</p>
+								<h1 className={heading}>{t("reset.title")}</h1>
+								<p className={lede}>{t("reset.lead")}</p>
 							</>
 						)}
 
@@ -205,11 +196,11 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 									className="mt-7 flex h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[14px] border border-input bg-surface text-[15px] font-semibold text-ink transition-colors duration-200 hover:border-border-strong"
 								>
 									<GoogleMark />
-									Continue with Google
+									{t("google")}
 								</button>
 								<div className="mt-[22px] mb-1 flex items-center gap-3.5 text-[13px] text-faint">
 									<span className="h-px flex-1 bg-border" />
-									or with email
+									{t("orEmail")}
 									<span className="h-px flex-1 bg-border" />
 								</div>
 							</>
@@ -219,25 +210,25 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 							<form onSubmit={submit} noValidate className="mt-[18px] flex flex-col gap-3.5">
 								{view === "signup" && (
 									<label className="flex flex-col gap-1.5">
-										<span className={fieldLabel}>Full name</span>
+										<span className={fieldLabel}>{t("fullName")}</span>
 										<input
 											value={fullName}
 											onChange={edit(setFullName)}
 											autoComplete="name"
-											placeholder="Maria Georgiou"
+											placeholder={t("namePlaceholder")}
 											className={input}
 										/>
 									</label>
 								)}
 								{view !== "reset" && (
 									<label className="flex flex-col gap-1.5">
-										<span className={fieldLabel}>Email</span>
+										<span className={fieldLabel}>{t("email")}</span>
 										<input
 											type="email"
 											value={email}
 											onChange={edit(setEmail)}
 											autoComplete="email"
-											placeholder="you@company.com"
+											placeholder={t("emailPlaceholder")}
 											className={input}
 										/>
 									</label>
@@ -246,11 +237,11 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 									<div className="flex flex-col gap-1.5">
 										<span className="flex items-baseline justify-between gap-2.5">
 											<label htmlFor="auth-password" className={fieldLabel}>
-												{view === "reset" ? "New password" : "Password"}
+												{view === "reset" ? t("newPassword") : t("password")}
 											</label>
 											{view === "login" && (
 												<Link to="/forgot-password" className={`${textLink} text-[13px]`}>
-													Forgot password?
+													{t("forgotLink")}
 												</Link>
 											)}
 										</span>
@@ -269,14 +260,14 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 												onClick={() => setShowPassword((shown) => !shown)}
 												className="absolute top-2 right-2 h-[34px] cursor-pointer rounded-[10px] px-2.5 text-[13px] font-semibold text-muted-foreground hover:bg-field"
 											>
-												{showPassword ? "Hide" : "Show"}
+												{showPassword ? t("hide") : t("show")}
 											</button>
 										</span>
 									</div>
 								)}
 								{view === "reset" && (
 									<label className="flex flex-col gap-1.5">
-										<span className={fieldLabel}>Repeat new password</span>
+										<span className={fieldLabel}>{t("repeatPassword")}</span>
 										<input
 											type={showPassword ? "text" : "password"}
 											value={repeated}
@@ -293,15 +284,11 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 									className={`${primaryPill} mt-1.5 h-[52px] cursor-pointer text-[16px] transition-[background-color,opacity] duration-200`}
 									style={{ opacity: busy ? 0.7 : 1 }}
 								>
-									{LABELS[view][busy ? 1 : 0]}
+									{busy ? t(`submit.${view}Busy`) : t(`submit.${view}`)}
 								</button>
 								{view === "signup" && (
 									<p className="mt-0.5 mb-0 text-center text-[13px] leading-normal text-muted-foreground">
-										By creating an account you agree to our{" "}
-										<Link to="/terms" className="text-primary-text hover:text-deep">
-											Terms of Service
-										</Link>
-										.
+										<Trans t={t} i18nKey="agree" components={{ terms: <Link to="/terms" className="text-primary-text hover:text-deep" /> }} />
 									</p>
 								)}
 							</form>
@@ -312,17 +299,19 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 								<div className="grid size-16 place-items-center rounded-[20px] bg-tint text-primary-text">
 									<Mail className="size-7" />
 								</div>
-								<h1 className={`${heading} mt-6`}>Check your inbox</h1>
+								<h1 className={`${heading} mt-6`}>{t("sent.title")}</h1>
 								<p className="mt-3 mb-0 text-[15.5px] leading-[1.55] text-muted-foreground">
-									{form === "signup"
-										? "Confirm your email to finish creating your account. We sent a link to"
-										: "We sent a password reset link to"}{" "}
-									<span className="font-semibold break-all text-ink">{normaliseEmail(email)}</span>.
+									<Trans
+										t={t}
+										i18nKey={form === "signup" ? "sent.signup" : "sent.reset"}
+										values={{ email: normaliseEmail(email) }}
+										components={{ email: <span className="font-semibold break-all text-ink" /> }}
+									/>
 								</p>
 								<div className="mt-6 flex flex-wrap gap-1.5 text-[14px] text-muted-foreground">
-									Didn't get it? Check spam, or
+									{t("sent.didntGet")}
 									<button type="button" onClick={resend} disabled={resent} className={`${textLink} text-[14px]`}>
-										{resent ? "Sent again ✓" : "resend the email"}
+										{resent ? t("sent.resent") : t("sent.resend")}
 									</button>
 								</div>
 								{error && (
@@ -331,7 +320,7 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 									</div>
 								)}
 								<Link to="/login" onClick={() => setAfter(null)} className={`${outlinePill} mt-7`}>
-									Back to log in
+									{t("sent.backToLogin")}
 								</Link>
 							</>
 						)}
@@ -341,39 +330,39 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 								<div className="grid size-16 place-items-center rounded-full bg-primary text-white">
 									<Check className="size-7" strokeWidth={2.6} />
 								</div>
-								<h1 className={`${heading} mt-6`}>Password updated</h1>
+								<h1 className={`${heading} mt-6`}>{t("done.title")}</h1>
 								<p className="mt-3 mb-0 text-[15.5px] leading-[1.55] text-muted-foreground">
-									You're signed in with your new password.
+									{t("done.text")}
 								</p>
 								<Link to={APP_HOME} className={`${primaryPill} mt-7 h-[50px] px-6 text-[15.5px]`}>
-									Go to dashboard
+									{t("done.dashboard")}
 								</Link>
 							</>
 						)}
 
 						{view === "expired" && (
 							<>
-								<h1 className={heading}>This link has expired</h1>
-								<p className={lede}>This reset link is invalid or has expired. Ask for a new one.</p>
+								<h1 className={heading}>{t("expired.title")}</h1>
+								<p className={lede}>{t("expired.text")}</p>
 								<Link to="/forgot-password" className={`${primaryPill} mt-7 h-[50px] px-6 text-[15.5px]`}>
-									Send a new link
+									{t("expired.action")}
 								</Link>
 							</>
 						)}
 
 						{view === "login" && (
 							<p className="mt-7 mb-0 text-center text-[14.5px] text-muted-foreground">
-								New here?{" "}
+								{t("newHere")}{" "}
 								<Link to="/signup" state={location.state} className={textLink}>
-									Create a free account
+									{t("createAccount")}
 								</Link>
 							</p>
 						)}
 						{view === "signup" && (
 							<p className="mt-7 mb-0 text-center text-[14.5px] text-muted-foreground">
-								Already have an account?{" "}
+								{t("haveAccount")}{" "}
 								<Link to="/login" state={location.state} className={textLink}>
-									Log in
+									{t("logIn")}
 								</Link>
 							</p>
 						)}
@@ -383,37 +372,37 @@ const AuthPage = observer(({ form }: { form: AuthForm }) => {
 				<div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-faint">
 					<span>© {new Date().getFullYear()} Company Search Cyprus</span>
 					<Link to="/terms" className="hover:text-ink">
-						Terms
+						{t("terms")}
 					</Link>
 					<Link to="/legal-disclaimer" className="hover:text-ink">
-						Disclaimer
+						{t("disclaimer")}
 					</Link>
 				</div>
 			</div>
 
 			<aside className="hidden py-4 pr-4 min-[960px]:block">
 				<div className="flex h-full min-h-[calc(100vh-32px)] flex-col justify-between gap-10 rounded-[32px] bg-primary p-[clamp(36px,4vw,56px)] text-white">
-					<div className="text-[13px] font-semibold tracking-[0.06em] text-on-primary-muted uppercase">The web app · free</div>
+					<div className="text-[13px] font-semibold tracking-[0.06em] text-on-primary-muted uppercase">{t("aside.eyebrow")}</div>
 					<div>
 						<div className="max-w-[460px] font-display text-[clamp(34px,3.6vw,50px)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">
-							Know the moment a company changes.
+							{t("aside.title")}
 						</div>
 						<div className="mt-9 flex max-w-[440px] flex-col gap-3">
-							{PERKS.map(([title, text]) => (
-								<div key={title} className="flex items-start gap-3.5 rounded-[18px] border border-white/[0.12] bg-white/[0.08] px-[18px] py-4">
+							{PERKS.map((perk) => (
+								<div key={perk} className="flex items-start gap-3.5 rounded-[18px] border border-white/[0.12] bg-white/[0.08] px-[18px] py-4">
 									<span className="grid size-6 flex-none place-items-center rounded-full bg-white text-[12px] font-bold text-[#0E6B4F]">
 										✓
 									</span>
 									<div>
-										<div className="text-[15.5px] font-semibold">{title}</div>
-										<div className="mt-0.5 text-[14px] leading-normal text-on-primary-soft">{text}</div>
+										<div className="text-[15.5px] font-semibold">{t(`perks.${perk}.title`)}</div>
+										<div className="mt-0.5 text-[14px] leading-normal text-on-primary-soft">{t(`perks.${perk}.text`)}</div>
 									</div>
 								</div>
 							))}
 						</div>
 					</div>
 					<div className="text-[14px] text-on-primary-muted">
-						Data from the official Cyprus government registry, checked nightly.
+						{t("aside.source")}
 					</div>
 				</div>
 			</aside>

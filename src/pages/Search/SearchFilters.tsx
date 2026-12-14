@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { observer } from "mobx-react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Dialog, Popover, RadioGroup } from "radix-ui";
+import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 import { search } from "@/api/searchApi";
 import { pill, textLink } from "@/app/ui";
 import { statusLabel } from "@/organisation/organisation";
@@ -32,12 +34,13 @@ const subscribeNarrow = (onChange: () => void) => {
 };
 const useNarrow = () => useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrowQuery).matches);
 
-const statusText = (filter: StatusFilter) => (filter === "all" ? "Any" : statusLabel({ statusGroup: filter }));
+const statusText = (filter: StatusFilter) => (filter === "all" ? i18n.t("filters.anyStatus") : statusLabel({ statusGroup: filter }));
 
 /** The status groups to narrow companies to, one at a time. */
 function StatusChips({ value, onChange }: { value: StatusFilter; onChange: (value: StatusFilter) => void }) {
+	const { t } = useTranslation();
 	return (
-		<div role="group" aria-label="Status" className="flex flex-wrap gap-1.5 px-4 pt-2 pb-1">
+		<div role="group" aria-label={t("filters.status")} className="flex flex-wrap gap-1.5 px-4 pt-2 pb-1">
 			{(["all", ...STATUS_FILTERS] as const).map((filter) => {
 				const on = value === filter;
 				return (
@@ -77,6 +80,7 @@ function SectorChoice({
 	/** In the sheet the list takes the height left over. */
 	fill: boolean;
 }) {
+	const { t } = useTranslation();
 	const [text, setText] = useState("");
 	const list = useRef<HTMLDivElement>(null);
 	const found = findSectors(text);
@@ -87,7 +91,7 @@ function SectorChoice({
 		if (list.current && checked) list.current.scrollTop = checked.offsetTop - list.current.clientHeight / 2 + checked.offsetHeight / 2;
 	}, []);
 	const choices: Array<{ value: SectorFilter; name: string; letter?: string }> = [
-		...(text.trim() === "" ? [{ value: "all" as const, name: "Any sector" }] : []),
+		...(text.trim() === "" ? [{ value: "all" as const, name: t("filters.anySector") }] : []),
 		...found.map((sector) => ({ value: sector.letter, name: sector.name, letter: sector.letter })),
 	];
 
@@ -95,9 +99,9 @@ function SectorChoice({
 		<>
 			<div className="flex items-baseline justify-between gap-3 px-4 pt-2.5">
 				<span id="filters-sector" className="text-[12px] font-semibold text-faint">
-					Sector
+					{t("filters.sector")}
 				</span>
-				<span className="text-[11.5px] text-faint">NACE sections · CYSTAT</span>
+				<span className="text-[11.5px] text-faint">{t("filters.sectorSource")}</span>
 			</div>
 			<label className="mx-4 mt-2 mb-1 flex h-8 flex-none items-center gap-2 rounded-lg bg-field px-2.5 text-muted-foreground">
 				<Search className="size-[13px] flex-none" strokeWidth={2.2} />
@@ -105,13 +109,13 @@ function SectorChoice({
 					value={text}
 					onChange={(event) => setText(event.target.value)}
 					autoFocus={autoFocus}
-					placeholder="Find a sector"
-					aria-label="Find a sector"
+					placeholder={t("filters.findSector")}
+					aria-label={t("filters.findSector")}
 					className="min-w-0 flex-1 border-0 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
 				/>
 			</label>
 			{choices.length === 0 ? (
-				<div className="px-4 py-3 text-[13px] text-muted-foreground">No sector matches.</div>
+				<div className="px-4 py-3 text-[13px] text-muted-foreground">{t("filters.noSector")}</div>
 			) : (
 				<RadioGroup.Root
 					ref={list}
@@ -151,18 +155,19 @@ function SectorChoice({
 }
 
 /** What the panel holds, the same in the pop-up and the sheet. */
-const FiltersPanel = observer(
-	({ draft, Title, sheet }: { draft: FiltersDraft; Title: ElementType; sheet: boolean }) => (
+const FiltersPanel = observer(({ draft, Title, sheet }: { draft: FiltersDraft; Title: ElementType; sheet: boolean }) => {
+	const { t } = useTranslation();
+	return (
 		<>
 			<div className="flex flex-none items-center justify-between px-4 pt-3.5 pb-1">
 				{/* The sheet's title keeps the id Radix gives it, which names the sheet (even id={undefined} would
 				    replace it); the pop-up names itself by this one. */}
 				<Title {...(sheet ? {} : { id: "filters-title" })} className="m-0 text-[15px] font-semibold text-foreground">
-					Filters
+					{t("filters.title")}
 				</Title>
 				<button
 					type="button"
-					aria-label="Close"
+					aria-label={t("filters.close")}
 					onClick={draft.close}
 					className="-m-2.5 grid size-11 flex-none cursor-pointer place-items-center min-[860px]:m-0 min-[860px]:size-6"
 				>
@@ -172,7 +177,7 @@ const FiltersPanel = observer(
 				</button>
 			</div>
 
-			<div className="flex-none px-4 pt-2.5 text-[12px] font-semibold text-faint">Status</div>
+			<div className="flex-none px-4 pt-2.5 text-[12px] font-semibold text-faint">{t("filters.status")}</div>
 			<div className="flex-none">
 				<StatusChips value={draft.statusFilter} onChange={draft.chooseStatus} />
 			</div>
@@ -187,7 +192,7 @@ const FiltersPanel = observer(
 				}`}
 			>
 				<button type="button" onClick={draft.reset} className={textLink}>
-					Reset
+					{t("filters.reset")}
 				</button>
 				{/* On a phone the button takes the width the footer has left. */}
 				<div className={sheet ? "flex min-w-0 flex-1" : "contents"}>
@@ -201,11 +206,12 @@ const FiltersPanel = observer(
 				</div>
 			</div>
 		</>
-	)
-);
+	);
+});
 
 /** The Filters button: how many filters are applied, and the panel it opens. */
 export const Filters = observer(({ session }: { session: SearchSession }) => {
+	const { t } = useTranslation();
 	const narrow = useNarrow();
 	const [draft] = useState(
 		() =>
@@ -229,11 +235,11 @@ export const Filters = observer(({ session }: { session: SearchSession }) => {
 	const button = (
 		<button
 			type="button"
-			aria-label={applied ? `Filters, ${applied} applied` : "Filters"}
+			aria-label={applied ? t("filters.buttonApplied", { count: applied }) : t("filters.button")}
 			className={`${pill({ size: "page" })} ${tall}`}
 		>
 			<SlidersHorizontal className="size-[13px]" strokeWidth={2.2} />
-			Filters
+			{t("filters.button")}
 			{applied > 0 && (
 				<span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-[5px] text-[11.5px] font-semibold text-primary-foreground tabular-nums">
 					{applied}
@@ -279,6 +285,7 @@ export const Filters = observer(({ session }: { session: SearchSession }) => {
 
 /** The filters applied, each with a way to remove it. */
 export const AppliedFilters = observer(({ session }: { session: SearchSession }) => {
+	const { t } = useTranslation();
 	const status = session.statusFilter;
 	const sector = session.sectorFilter === "all" ? null : sectorName(session.sectorFilter);
 	if (status === "all" && !sector) return null;
@@ -292,7 +299,7 @@ export const AppliedFilters = observer(({ session }: { session: SearchSession })
 			</span>
 			<button
 				type="button"
-				aria-label={`Remove ${label} filter`}
+				aria-label={t("filters.remove", { name: label })}
 				onClick={remove}
 				className="grid h-full w-7 flex-none cursor-pointer place-items-center rounded-r-full hover:opacity-70"
 			>
@@ -311,7 +318,7 @@ export const AppliedFilters = observer(({ session }: { session: SearchSession })
 				)}
 			{sector && token(sector, null, () => session.selectSectorFilter("all"))}
 			<button type="button" onClick={() => session.selectFilters("all", "all")} className={`${textLink} flex-none text-[13px]`}>
-				Clear all
+				{t("filters.clearAll")}
 			</button>
 		</>
 	);

@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import type { AuthState } from "./AuthSession";
 
 // One set of rules for the sign-in and sign-up forms. Each check returns the message to show,
@@ -6,12 +7,12 @@ import type { AuthState } from "./AuthSession";
 const MINIMUM_PASSWORD_LENGTH = 6;
 const EMAIL = /^[^\s@]+@[^\s@]+$/;
 
-const FILL_ALL = "Please fill all the fields";
+const FILL_ALL = () => i18n.t("form.fillAll");
 
 export const normaliseEmail = (email: string) => email.trim().toLowerCase();
 
 export function checkSignIn(details: { email: string; password: string }): string | null {
-	if (!details.email.trim() || !details.password) return FILL_ALL;
+	if (!details.email.trim() || !details.password) return FILL_ALL();
 	return checkEmail(details.email) ?? checkPassword(details.password);
 }
 
@@ -20,28 +21,28 @@ export function checkSignUp(details: {
 	email: string;
 	password: string;
 }): string | null {
-	if (!details.fullName.trim()) return FILL_ALL;
+	if (!details.fullName.trim()) return FILL_ALL();
 	return checkSignIn(details);
 }
 
 export function checkNewPassword(password: string, repeated: string): string | null {
-	return checkPassword(password) ?? (password === repeated ? null : "The passwords do not match");
+	return checkPassword(password) ?? (password === repeated ? null : i18n.t("form.noMatch"));
 }
 
 /** For the form that asks only for the email to send a reset link to. */
 export function checkResetEmail(email: string): string | null {
-	if (!email.trim()) return "Please enter your email address";
+	if (!email.trim()) return i18n.t("form.enterEmail");
 	return checkEmail(email);
 }
 
 function checkEmail(email: string): string | null {
-	return EMAIL.test(email.trim()) ? null : "Please enter a valid email address";
+	return EMAIL.test(email.trim()) ? null : i18n.t("form.badEmail");
 }
 
 function checkPassword(password: string): string | null {
 	return password.length >= MINIMUM_PASSWORD_LENGTH
 		? null
-		: `Password must be at least ${MINIMUM_PASSWORD_LENGTH} characters`;
+		: i18n.t("form.shortPassword", { count: MINIMUM_PASSWORD_LENGTH });
 }
 
 /** What a page that needs a user shows for each auth state. */

@@ -49,5 +49,127 @@
 		"title": "Page not found",
 		"text": "The page you're looking for doesn't exist.",
 		"action": "Search companies"
+	},
+	"status": {
+		"registered": "Registered",
+		"atRisk": "At risk",
+		"inLiquidation": "In liquidation",
+		"dissolved": "Dissolved",
+		"unknown": "Unknown"
+	},
+	"organisation": {
+		"regNo": "Reg No {{number}}",
+		"since": "{{status}} · since {{date}}",
+		"notAvailable": "Not available",
+		"noAddress": "Address not available"
+	},
+	"position": {
+		"director": "Director",
+		"alternateDirector": "Alternate Director",
+		"secretary": "Secretary",
+		"assistantSecretary": "Assistant Secretary",
+		"deputySecretary": "Deputy Secretary",
+		"owner": "Owner",
+		"generalPartner": "General Partner",
+		"limitedPartner": "Limited Partner",
+		"authorisedPerson": "Authorised Person"
+	},
+	"sector": {
+		"A": "Agriculture, forestry and fishing",
+		"B": "Mining and quarrying",
+		"C": "Manufacturing",
+		"D": "Energy supply",
+		"E": "Water and waste",
+		"F": "Construction",
+		"G": "Wholesale and retail trade",
+		"H": "Transport and storage",
+		"I": "Hotels and food",
+		"J": "Publishing and media",
+		"K": "IT and telecoms",
+		"L": "Finance and insurance",
+		"M": "Real estate",
+		"N": "Professional and technical services",
+		"O": "Administrative and support services",
+		"P": "Public administration",
+		"Q": "Education",
+		"R": "Health and social work",
+		"S": "Arts, sports and recreation",
+		"T": "Other services"
+	},
+	"filters": {
+		"button": "Filters",
+		"buttonApplied_one": "Filters, {{count}} applied",
+		"buttonApplied_other": "Filters, {{count}} applied",
+		"title": "Filters",
+		"close": "Close",
+		"status": "Status",
+		"anyStatus": "Any",
+		"sector": "Sector",
+		"sectorSource": "NACE sections · CYSTAT",
+		"findSector": "Find a sector",
+		"anySector": "Any sector",
+		"noSector": "No sector matches.",
+		"reset": "Reset",
+		"showResults": "Show results",
+		"showCompanies_one": "Show {{count}} company",
+		"showCompanies_other": "Show {{count}} companies",
+		"remove": "Remove {{name}} filter",
+		"clearAll": "Clear all"
+	},
+	"pager": {
+		"label": "pagination",
+		"previous": "Previous",
+		"next": "Next",
+		"toPrevious": "Go to previous page",
+		"toNext": "Go to next page",
+		"more": "More pages"
+	},
+	"save": {
+		"save": "Save",
+		"saved": "Saved",
+		"saveCompany": "Save company",
+		"remove": "Remove from saved",
+		"failed": "Failed to update saved companies",
+		"added": "Saved {{name}} to the favourites",
+		"removed": "Unsaved {{name}} from the favourites"
+	},
+	"track": {
+		"track": "Track",
+		"tracking": "Tracking",
+		"hint": "Be told when this organisation changes",
+		"stop": "Stop tracking",
+		"thisOrganisation": "this organisation",
+		"started": "Tracking {{name}}. Its first check takes about a minute.",
+		"stopped": "Stopped tracking {{name}}",
+		"askStop": "Stop tracking {{name}}?",
+		"askTrack": "Track {{name}}?",
+		"cancel": "Cancel"
+	},
+	"signUpPrompt": {
+		"action": "Create free account",
+		"save": "Create a free account to save and organise companies.",
+		"track": "Create a free account to track companies and get email alerts."
+	},
+	"form": {
+		"fillAll": "Please fill all the fields",
+		"noMatch": "The passwords do not match",
+		"enterEmail": "Please enter your email address",
+		"badEmail": "Please enter a valid email address",
+		"shortPassword_one": "Password must be at least {{count}} character",
+		"shortPassword_other": "Password must be at least {{count}} characters"
+	},
+	"page": {
+		"backToSearch": "← Back to search",
+		"continueSearching": "Continue searching",
+		"inCart": "In cart ✓",
+		"tryAgain": "Try again",
+		"createAccount": "Create free account",
+		"searchCompanies": "Search companies"
+	},
+	"checkout": {
+		"couldNotStart": "We couldn't start checkout. Please try again."
+	},
+	"legal": {
+		"englishOnly": "This page is available in English only."
 	}
 }
