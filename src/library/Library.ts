@@ -1,4 +1,6 @@
+import i18n from "i18next";
 import { action, makeObservable, observable } from "mobx";
+import { messageOf } from "@/api/refusal";
 import type { StatusGroup } from "@/organisation/organisation";
 import type { SectorProposal } from "./sectorGroups";
 
@@ -53,7 +55,7 @@ export type SectorGroupsResult = {
 	failed: number;
 };
 
-const NOT_SIGNED_IN = "Please log in to save and organise companies.";
+const NOT_SIGNED_IN = () => i18n.t("save.notSignedIn");
 
 /**
  * The signed-in user's favourites and groups, held in memory and loaded from the backend. Groups
@@ -158,7 +160,7 @@ export class Library {
 			}
 		);
 		if (!result.ok) return result;
-		return created ? { ok: true, group: created } : { ok: false, message: NOT_SIGNED_IN };
+		return created ? { ok: true, group: created } : { ok: false, message: NOT_SIGNED_IN() };
 	};
 
 	/**
@@ -277,7 +279,7 @@ export class Library {
 	/** Sends a write and applies its change only if it succeeded and the user is still the same. */
 	private async attempt<T>(send: () => Promise<T>, apply: (result: T) => void): Promise<Done> {
 		const userId = this.userId;
-		if (!userId) return { ok: false, message: NOT_SIGNED_IN };
+		if (!userId) return { ok: false, message: NOT_SIGNED_IN() };
 
 		try {
 			const result = await send();
@@ -286,7 +288,7 @@ export class Library {
 		} catch (error) {
 			return {
 				ok: false,
-				message: error instanceof Error && error.message ? error.message : "Something went wrong.",
+				message: messageOf(error, () => i18n.t("save.failed")),
 			};
 		}
 	}

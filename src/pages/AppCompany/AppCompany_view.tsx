@@ -16,7 +16,7 @@ import { positionLabel } from "@/organisation/position";
 import { OrganisationRecordLoader } from "@/pages/OrganisationDetails/OrganisationRecordLoader";
 import { secretaryLast } from "@/pages/PersonOrOrganisation/appointments";
 import PersonOrOrganisationModel from "@/pages/PersonOrOrganisation/PersonOrOrganisation_model";
-import { changeTitle, checkLine, dayText, seenChanges, shortDay, tracking, type TrackedDetails } from "@/tracking";
+import { changeLine, changeTitle, checkLine, dayText, seenChanges, shortDay, tracking, type TrackedDetails } from "@/tracking";
 
 const REPORT_HAS = ["shareholders", "documents", "history"] as const;
 
@@ -56,7 +56,7 @@ function Tracked({ details }: { details: TrackedDetails }) {
 							<span className={`size-[7px] flex-none rounded-full ${seenChanges.isNew(change) ? "bg-primary" : "bg-border-strong"}`} />
 							<div className="min-w-0 flex-1">
 								<div className="text-[14px]">{changeTitle(change.kind)}</div>
-								<div className="mt-0.5 text-[12.5px] text-muted-foreground">{change.detail}</div>
+								<div className="mt-0.5 text-[12.5px] text-muted-foreground">{changeLine(change)}</div>
 							</div>
 							<span className="text-[12.5px] whitespace-nowrap text-muted-foreground">{shortDay(change.detectedAt)}</span>
 						</div>

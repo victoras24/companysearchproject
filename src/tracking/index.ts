@@ -4,6 +4,7 @@ import { SeenChanges } from "./SeenChanges";
 import { Tracking } from "./Tracking";
 import { trackingApi } from "./trackingApi";
 
+export { changeLine } from "./changeLine";
 export { changeTitle, checkedText, checkLine, dayText, shortDay } from "./Tracking";
 export type {
 	Change,

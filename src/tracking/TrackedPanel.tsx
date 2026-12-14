@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { changeLine } from "./changeLine";
 import { checkLine, dayText, tracking } from "./index";
 import type { ChangeKind, TrackableOrganisation, TrackedDetails } from "./Tracking";
 import { TrackButton } from "./TrackButton";
@@ -144,7 +145,7 @@ function Details({ details }: { details: TrackedDetails }) {
 							<li key={index} className="flex items-start justify-between gap-4">
 								<div className="space-y-1">
 									<Badge variant="outline">{KINDS.includes(change.kind) ? t(`trackedPanel.kind.${change.kind}`) : change.kind}</Badge>
-									<p>{change.detail}</p>
+									<p>{changeLine(change)}</p>
 								</div>
 								<span className="text-sm text-muted-foreground whitespace-nowrap">
 									{dayText(change.detectedAt)}

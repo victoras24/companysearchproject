@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { action, makeObservable, observable } from "mobx";
+import { messageOf } from "@/api/refusal";
 import { currentLanguage, localeOf } from "@/i18n";
 import type { PlanName } from "@/tracking/Tracking";
 
@@ -108,8 +109,7 @@ export class Plans {
     } catch (error) {
       return {
         ok: false,
-        message:
-          error instanceof Error && error.message ? error.message : failed(),
+        message: messageOf(error, failed),
       };
     } finally {
       this.setPending(null);
@@ -137,8 +137,7 @@ export class Plans {
       this.setPending(null);
       return {
         ok: false,
-        message:
-          error instanceof Error && error.message ? error.message : failed(),
+        message: messageOf(error, failed),
       };
     }
   }

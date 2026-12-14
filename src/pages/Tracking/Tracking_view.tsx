@@ -11,7 +11,7 @@ import { APP, organisationId } from "@/app/routes";
 import { Bar, box, CompanyLink, Disclosure, EASE, EmptyCard, Failed, Loading, menu, menuItem, menuLabel, Page, PageHeader, pill, sectionLabel, Spinner, textLink } from "@/app/ui";
 import { auth } from "@/auth";
 import { planLabel } from "@/plans";
-import { changeTitle, checkedText, dayText, seenChanges, shortDay, tracking, type TrackedOrganisation } from "@/tracking";
+import { changeLine, changeTitle, checkedText, dayText, seenChanges, shortDay, tracking, type TrackedOrganisation } from "@/tracking";
 
 const idOf = (organisation: TrackedOrganisation) => organisationId(organisation)!;
 const nameOf = (organisation: TrackedOrganisation) => organisation.organisationName ?? organisation.registrationNo;
@@ -55,7 +55,7 @@ const History = observer(({ organisation, fresh }: { organisation: TrackedOrgani
 					<span className={`size-1.5 flex-none rounded-full ${fresh && index === 0 ? "bg-primary" : "bg-border-strong"}`} />
 					<div className="min-w-0 flex-1">
 						<div className="text-[13.5px]">{changeTitle(change.kind)}</div>
-						<div className="mt-px text-[12.5px] text-muted-foreground">{change.detail}</div>
+						<div className="mt-px text-[12.5px] text-muted-foreground">{changeLine(change)}</div>
 					</div>
 					<span className="text-[12.5px] whitespace-nowrap text-muted-foreground">{shortDay(change.detectedAt)}</span>
 				</div>

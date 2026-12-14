@@ -131,7 +131,8 @@
 		"remove": "Remove from saved",
 		"failed": "Failed to update saved companies",
 		"added": "Saved {{name}} to the favourites",
-		"removed": "Unsaved {{name}} from the favourites"
+		"removed": "Unsaved {{name}} from the favourites",
+		"notSignedIn": "Please log in to save and organise companies."
 	},
 	"track": {
 		"track": "Track",
@@ -236,6 +237,55 @@
 			"address": "Registered address changed",
 			"name": "Name changed",
 			"other": "Change"
+		},
+		"line": {
+			"none": "none",
+			"name": "Name changed from {{was}} to {{now}}",
+			"status": "Status changed from {{was}} to {{now}}",
+			"address": "Registered address changed from {{was}} to {{now}}",
+			"officialAdded": "{{name}} added as {{position}}",
+			"officialRemoved": "{{name}} removed as {{position}}",
+			"serviceOn": "{{service}} lodged on {{date}} (application {{application}})",
+			"service": "{{service}} (application {{application}})",
+			"serviceClearedOn": "{{service}} lodged on {{date}} is no longer pending (application {{application}})",
+			"serviceCleared": "{{service}} is no longer pending (application {{application}})",
+			"accounts": "Accounts for the year ending {{date}} filed",
+			"annualReturnTo": "Annual return (HE32) made up to {{date}} filed",
+			"annualReturn": "Annual return (HE32) filed",
+			"formTo": "{{form}} made up to {{date}} filed",
+			"form": "{{form}} filed"
 		}
+	},
+	"refusal": {
+		"no-swap-left": "You have no swap left this month to track another organisation.",
+		"no-slot-left": "Your plan has no slot left for another tracked organisation.",
+		"no-active-room": "Your plan has no room for another active tracked organisation.",
+		"no-swaps-on-plan": "Your plan has no swaps, so a tracked organisation cannot be untracked.",
+		"plans-unavailable": "The plans could not be loaded.",
+		"not-a-paid-plan": "Choose the Basic, Starter or Pro plan.",
+		"already-on-a-plan": "You already have a plan. Change or cancel it from the plans page.",
+		"payment-page-unavailable": "The payment page could not be opened.",
+		"no-such-plan": "There is no such plan.",
+		"no-plan-to-change": "You have no plan to change.",
+		"plan-page-unavailable": "The plan page could not be opened.",
+		"plan-not-ending": "Your plan is not ending.",
+		"plan-not-kept": "The plan could not be kept."
+	},
+	"authError": {
+		"wrongCredentials": "The email or password is incorrect.",
+		"notConfirmed": "Please confirm your email first: open the link we sent you.",
+		"alreadyExists": "An account with this email already exists. Log in instead.",
+		"weakPassword": "This password is too weak. Choose a longer one, with letters and numbers.",
+		"samePassword": "The new password must be different from the old one.",
+		"badEmail": "Please enter a valid email address.",
+		"tooMany": "Too many attempts. Please wait a few minutes and try again.",
+		"signUpClosed": "Signing up this way is not available right now.",
+		"banned": "This account is blocked. Please contact support.",
+		"sessionEnded": "Your session has ended. Please log in again.",
+		"linkExpired": "This link has expired. Please ask for a new one.",
+		"network": "Could not connect. Check your connection and try again.",
+		"unknown": "Something went wrong. Please try again.",
+		"profileFailed": "We could not load your account. Please try again.",
+		"notSignedIn": "You are not signed in."
 	}
 }

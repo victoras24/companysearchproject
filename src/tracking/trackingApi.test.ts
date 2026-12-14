@@ -1,6 +1,7 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setAccessTokenSource, userApi } from "@/api/userApi";
+import { inLanguage } from "@/i18n/testing";
 import { trackingApi } from "./trackingApi";
 
 /** Stands in for the network: records each request and answers with `reply`. */
@@ -84,6 +85,27 @@ describe("trackingApi", () => {
 
 		await expect(trackingApi.track(blueworth)).rejects.toThrow(
 			"You have no swap left this month to track another organisation."
+		);
+	});
+
+	it("words the backend's refusals in the page's language", async () => {
+		await inLanguage("ru");
+		failingNetwork(409, { code: "no-swap-left", message: "You have no swap left this month to track another organisation." });
+
+		await expect(trackingApi.track(blueworth)).rejects.toThrow(
+			"В этом месяце у вас не осталось замен, чтобы отслеживать другую организацию."
+		);
+	});
+
+	it("words a refusal to untrack or to make active, too", async () => {
+		failingNetwork(409, { code: "no-swaps-on-plan", message: "Your plan has no swaps, so a tracked organisation cannot be untracked." });
+		await expect(trackingApi.untrack(blueworth)).rejects.toThrow(
+			"Your plan has no swaps, so a tracked organisation cannot be untracked."
+		);
+
+		failingNetwork(409, { code: "no-active-room", message: "Your plan has no room for another active tracked organisation." });
+		await expect(trackingApi.activate(blueworth)).rejects.toThrow(
+			"Your plan has no room for another active tracked organisation."
 		);
 	});
 

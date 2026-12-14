@@ -7,7 +7,7 @@ import { APP, organisationId, trackedPath } from "@/app/routes";
 import { Bar, box, Failed, Loading, Page, PageHeader, pill, pressRow, Switch, textLink } from "@/app/ui";
 import { localeOf, useLanguage } from "@/i18n";
 import { library } from "@/library";
-import { changeTitle, seenChanges, shortDay, tracking } from "@/tracking";
+import { changeLine, changeTitle, seenChanges, shortDay, tracking } from "@/tracking";
 
 // As many of the latest changes as the screen shows; the Tracking page has them all.
 const MOST = 6;
@@ -82,7 +82,7 @@ const Overview = observer(() => {
 									<div className="min-w-0 flex-1">
 										<div className="text-[14px] font-medium">{changeTitle(change.kind)}</div>
 										<div className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
-											{organisation.organisationName} — {change.detail}
+											{organisation.organisationName} — {changeLine(change)}
 										</div>
 									</div>
 									<span className={`text-[12.5px] whitespace-nowrap ${isNew ? "text-primary-text" : "text-faint"}`}>

@@ -1,6 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 import i18n from "i18next";
 import moment from "moment";
+import { messageOf } from "@/api/refusal";
 import { currentLanguage, localeOf } from "@/i18n";
 
 export type ChangeKind =
@@ -623,10 +624,7 @@ export class Tracking {
     } catch (error) {
       return {
         ok: false,
-        message:
-          error instanceof Error && error.message
-            ? error.message
-            : i18n.t("tracking.failed"),
+        message: messageOf(error, () => i18n.t("tracking.failed")),
       };
     } finally {
       this.setBusy(id, false);

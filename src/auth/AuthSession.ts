@@ -1,4 +1,6 @@
+import i18n from "i18next";
 import { action, makeObservable, observable } from "mobx";
+import { messageOf } from "@/api/refusal";
 
 export type Profile = {
 	id: string;
@@ -52,8 +54,8 @@ export interface ProfilePort {
 	update(changes: ProfileChanges): Promise<Profile>;
 }
 
-const PROFILE_FAILED = "We could not load your account. Please try again.";
-const NOT_SIGNED_IN = "You are not signed in.";
+const PROFILE_FAILED = () => i18n.t("authError.profileFailed");
+const NOT_SIGNED_IN = () => i18n.t("authError.notSignedIn");
 
 /**
  * Who is using the app: checking, signed out, or signed in with their profile. It follows the
@@ -94,7 +96,7 @@ export class AuthSession {
 		this.unsubscribe ??= this.ports.provider.onSessionChange((session) => {
 			void this.follow(session).then((loaded) => {
 				// A sign-in in progress returns the failure itself.
-				if (!loaded && this.awaitedByOperation === 0) this.ports.reportError(PROFILE_FAILED);
+				if (!loaded && this.awaitedByOperation === 0) this.ports.reportError(PROFILE_FAILED());
 			});
 		});
 	};
@@ -109,7 +111,7 @@ export class AuthSession {
 		try {
 			const session = await this.ports.provider.signInWithPassword(email, password);
 			const loaded = await this.follow(session);
-			return loaded ? { ok: true } : { ok: false, message: PROFILE_FAILED };
+			return loaded ? { ok: true } : { ok: false, message: PROFILE_FAILED() };
 		} catch (error) {
 			return failure(error);
 		} finally {
@@ -147,7 +149,7 @@ export class AuthSession {
 	updateProfile = async (changes: ProfileChanges): Promise<AuthResult> => {
 		const userId = this.userId;
 		if (this.current.status !== "signed-in" || !userId) {
-			return { ok: false, message: NOT_SIGNED_IN };
+			return { ok: false, message: NOT_SIGNED_IN() };
 		}
 		try {
 			const profile = await this.ports.profiles.update(changes);
@@ -235,8 +237,5 @@ export class AuthSession {
 }
 
 function failure(error: unknown): { ok: false; message: string } {
-	return {
-		ok: false,
-		message: error instanceof Error && error.message ? error.message : "Something went wrong.",
-	};
+	return { ok: false, message: messageOf(error, () => i18n.t("authError.unknown")) };
 }

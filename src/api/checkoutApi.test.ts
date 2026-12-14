@@ -1,5 +1,6 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { inLanguage } from "@/i18n/testing";
 import { checkoutApi } from "./checkoutApi";
 import { setAccessTokenSource, userApi } from "./userApi";
 
@@ -53,7 +54,17 @@ describe("checkoutApi", () => {
 				{ organisationTypeCode: "C", registrationNo: "60580" },
 				{ organisationTypeCode: "B", registrationNo: "60580" },
 			],
+			language: "en",
 		});
+	});
+
+	it("starts the checkout in the page's language, for the payment page and the way back", async () => {
+		await inLanguage("el");
+		const requests = fakeNetwork({ url: "https://checkout.stripe.com/x" });
+
+		await checkoutApi.start(items);
+
+		expect(JSON.parse(requests[0].data).language).toBe("el");
 	});
 
 	it("sends the bearer token when the buyer is signed in", async () => {
