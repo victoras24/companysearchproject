@@ -1,0 +1,54 @@
+{
+	"steps": {
+		"pay": {
+			"title": "Sicher bezahlen bei Stripe",
+			"body": "Karte, Apple Pay oder Google Pay. Beleg und Rechnung mit MwSt. erhalten Sie per E-Mail."
+		},
+		"research": {
+			"title": "Unser Team recherchiert",
+			"body": "Wir rufen die neuesten Registerdokumente ab und schreiben eine kurze Zusammenfassung."
+		},
+		"deliver": {
+			"title": "Bericht in Ihrem Posteingang",
+			"body": "Geliefert als PDF innerhalb eines Werktags."
+		}
+	},
+	"incorporated": "Gegründet {{year}}",
+	"empty": {
+		"title": "Ihr Warenkorb ist leer",
+		"text": "Suchen Sie ein Unternehmen und fügen Sie seinen vollständigen Unternehmensbericht für {{price}} hinzu."
+	},
+	"eyebrow": "Vollständige Unternehmensberichte",
+	"title": "Ihr Warenkorb",
+	"remove": "Entfernen",
+	"addAnother": "Weiteres Unternehmen nach Namen hinzufügen",
+	"add": "Hinzufügen · {{price}}",
+	"summary": "Bestellübersicht",
+	"reports_one": "{{count}} Bericht",
+	"reports_other": "{{count}} Berichte",
+	"vat": "inkl. 19 % MwSt.",
+	"total": "Gesamt",
+	"redirecting": "Weiterleitung zu Stripe…",
+	"continue": "Weiter zur Kasse",
+	"secure": "Sichere Zahlung über Stripe · kein Konto nötig",
+	"next": "Wie es weitergeht",
+	"result": {
+		"stillConfirming": "Ihre Zahlung wird noch bestätigt",
+		"stillConfirmingText": "Ihre Zahlung wird noch bestätigt. Ihre Rechnung folgt per E-Mail.",
+		"backToSearch": "Zurück zur Suche",
+		"confirming": "Ihre Zahlung wird bestätigt…",
+		"confirmed": "Bestellung bestätigt",
+		"preparing_one": "Wir erstellen Ihren Bericht. Sie erhalten ihn innerhalb eines Werktags per E-Mail.",
+		"preparing_other": "Wir erstellen Ihre {{count}} Berichte. Sie erhalten sie innerhalb eines Werktags per E-Mail.",
+		"preparingTo_one": "Wir erstellen Ihren Bericht. Sie erhalten ihn innerhalb eines Werktags an <email>{{email}}</email>.",
+		"preparingTo_other": "Wir erstellen Ihre {{count}} Berichte. Sie erhalten sie innerhalb eines Werktags an <email>{{email}}</email>.",
+		"inPreparation": "In Bearbeitung",
+		"invoice": "Ihre Rechnung ist per E-Mail unterwegs",
+		"trackFree": "Diese Unternehmen kostenlos beobachten",
+		"canceled": "Zahlung abgebrochen",
+		"canceledText": "Ihre Zahlung wurde abgebrochen, es wurde nichts berechnet. Ihre Berichte liegen weiterhin in Ihrem Warenkorb, bereit, wann immer Sie es sind.",
+		"backToCart": "Zurück zum Warenkorb",
+		"unknown": "Etwas ist schiefgelaufen",
+		"unknownText": "Wir konnten den Status Ihrer Zahlung nicht feststellen. Bitte wenden Sie sich an <email>{{email}}</email>, wenn Sie Hilfe benötigen."
+	}
+}

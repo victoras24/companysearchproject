@@ -1,13 +1,13 @@
-// Which language a page is in. English pages keep the addresses they have always had; Greek and
-// Russian pages sit under /el and /ru, so search engines can find each language on its own.
+// Which language a page is in. English pages keep the addresses they have always had; Greek,
+// Russian and German pages sit under /el, /ru and /de, so search engines can find each language on its own.
 
-export const LANGUAGES = ["en", "el", "ru"] as const;
+export const LANGUAGES = ["en", "el", "ru", "de"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: Language = "en";
 
 /** Each language's name, written in that language, for the switcher. */
-export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", el: "Ελληνικά", ru: "Русский" };
+export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", el: "Ελληνικά", ru: "Русский", de: "Deutsch" };
 
 /** Where the visitor's own choice of language is kept. */
 export const SAVED_LANGUAGE_KEY = "language";
@@ -16,7 +16,7 @@ const PREFIXED = LANGUAGES.filter((language) => language !== DEFAULT_LANGUAGE);
 
 export const isLanguage = (value: unknown): value is Language => LANGUAGES.includes(value as Language);
 
-/** The language of an address: its first segment when that is /el or /ru, else English. */
+/** The language of an address: its first segment when that is /el, /ru or /de, else English. */
 export function languageOfPath(pathname: string): Language {
 	const first = pathname.split("/")[1];
 	return PREFIXED.find((language) => language === first) ?? DEFAULT_LANGUAGE;

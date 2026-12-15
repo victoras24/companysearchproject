@@ -3,7 +3,7 @@ import { Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGE_NAMES, LANGUAGES, pathIn, saveLanguage, useLanguage, type Language } from "@/i18n";
 
-const SHORT: Record<Language, string> = { en: "EN", el: "ΕΛ", ru: "RU" };
+const SHORT: Record<Language, string> = { en: "EN", el: "ΕΛ", ru: "RU", de: "DE" };
 
 /**
  * The languages, as links to this page in each, so search engines find them too. Following one

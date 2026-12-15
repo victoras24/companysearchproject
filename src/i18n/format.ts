@@ -2,7 +2,7 @@ import type { Language } from "./languages";
 
 // Dates, numbers and money written the way each language writes them.
 
-const LOCALES: Record<Language, string> = { en: "en-GB", el: "el-GR", ru: "ru-RU" };
+const LOCALES: Record<Language, string> = { en: "en-GB", el: "el-GR", ru: "ru-RU", de: "de-DE" };
 
 /** The locale a language's dates and numbers are written in, for formats this module does not make. */
 export const localeOf = (language: Language) => LOCALES[language];

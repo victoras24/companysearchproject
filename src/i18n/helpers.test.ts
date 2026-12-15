@@ -56,3 +56,18 @@ describe("in Russian", () => {
 		expect(checkNewPassword("abc", "abc")).toBe("Пароль должен содержать не менее 6 символов");
 	});
 });
+
+describe("in German", () => {
+	it("words statuses, sectors, positions and dates", async () => {
+		await inLanguage("de");
+		expect(statusLabel({ statusGroup: "dissolved" })).toBe("Aufgelöst");
+		expect(sectorName("F")).toBe("Baugewerbe");
+		expect(findSectors("bauge").map((s) => s.letter)).toEqual(["F"]);
+		expect(positionLabel("Γραμματέας")).toBe("Sekretär");
+		expect(statusLine({ statusGroup: "dissolved", statusText: "Struck off", statusDate: "12/03/2019" })).toBe(
+			"Gelöscht · seit 12. März 2019"
+		);
+		expect(formatPrice({ amount: 39.99, currency: "eur" }, 2)).toBe("79,98\u00a0€");
+		expect(checkNewPassword("abc", "abc")).toBe("Das Passwort muss mindestens 6 Zeichen lang sein");
+	});
+});

@@ -1,0 +1,51 @@
+{
+	"eyebrow": "Blog",
+	"title": "Leitfäden zum zyprischen Handelsregister.",
+	"lead": "Due Diligence, Registereinreichungen und Unternehmensrecherche, Schritt für Schritt erklärt.",
+	"read": "Leitfaden lesen",
+	"newsletter": {
+		"title": "Neue Leitfäden per E-Mail erhalten.",
+		"text": "In jedem kostenlosen Konto enthalten."
+	},
+	"notFound": {
+		"title": "Artikel nicht gefunden",
+		"text": "Der gesuchte Blogbeitrag existiert nicht."
+	},
+	"all": "Alle Artikel",
+	"back": "← Alle Artikel",
+	"posts": {
+		"cyprus-company-search-guide": {
+			"title": "Informationen über zyprische Unternehmen online finden: Registersuche und Prüfungsunterlagen",
+			"heading": "Informationen über zyprische Unternehmen online finden",
+			"standfirst": "Registersuche und Prüfungsunterlagen: eine vollständige Schritt-für-Schritt-Anleitung.",
+			"excerpt": "Eine Schritt-für-Schritt-Anleitung, wie Sie über die offiziellen Kanäle des Registers an Informationen über zyprische Unternehmen gelangen, auch für Due Diligence und Wettbewerbsanalyse.",
+			"category": "Leitfäden",
+			"readTime": "8 Min. Lesezeit",
+			"coverAlt": "Suchergebnisse im Register"
+		}
+	},
+	"guide": {
+		"whyTitle": "Warum nach einem zyprischen Unternehmen suchen?",
+		"why1": "Einer der häufigsten Gründe ist die <strong>Due Diligence</strong>: die Prüfung eines Unternehmens oder einer Person vor einer verbindlichen Vereinbarung. Ein Blick auf Jahresabschlüsse, Schlüsselpersonen und offizielle Einreichungen hilft, Stabilität und Glaubwürdigkeit vor einer Investition oder Partnerschaft einzuschätzen.",
+		"why2": "Das Register ist auch für die <strong>Wettbewerbsanalyse</strong> wertvoll. Einreichungen und Finanzdaten von Unternehmen derselben Branche geben Einblick in deren Struktur, Leistung und strategische Ausrichtung.",
+		"howTitle": "So finden Sie Informationen über zyprische Unternehmen",
+		"howLead": "Jeder kann Informationen über zyprische Unternehmen in wenigen Minuten online finden.",
+		"steps": {
+			"1": "Suchen Sie das offizielle zyprische Handelsregister, indem Sie „Company Search Cyprus“ eingeben.",
+			"2": "Klicken Sie auf der offiziellen Seite des Registers auf die Schaltfläche „e-search“.",
+			"3": "Klicken Sie in der oberen Navigationsleiste auf „Study File“.",
+			"4": "Melden Sie sich bei den E-Services der zyprischen Regierung an oder folgen Sie den Schritten, um ein Konto zu erstellen.",
+			"5": "Sie gelangen zur Suchseite. Geben Sie den Namen des Unternehmens ein, dessen Unterlagen Sie möchten.",
+			"6": "Suchen Sie zum Beispiel nach „TEST“. Wählen Sie das Unternehmen in der Ergebnistabelle und klicken Sie auf „More details“.",
+			"7": "Wählen Sie auf der Detailseite die Option „study file“ und klicken Sie oben rechts auf „Submit“.",
+			"8": "Klicken Sie auf der nächsten Seite auf „E-search Basket“.",
+			"9": "Prüfen Sie, dass das richtige Unternehmen im Warenkorb liegt, und klicken Sie auf „Submit“. Lädt der Warenkorb nicht, laden Sie die Seite neu.",
+			"10": "Wählen Sie Ihre bevorzugte Zahlungsart und bezahlen Sie.",
+			"11": "Sie landen im Arbeitsbereich, wo Sie das HE32, die Prüfungsunterlagen (XACC) und weitere Dokumente abrufen können."
+		},
+		"stepAlt": "Register, Schritt {{number}}",
+		"important": "<strong>Wichtig:</strong> Sie haben nur 24 Stunden Zugriff, laden Sie also alle benötigten Dokumente herunter. Danach wird der Arbeitsbereich geschlossen.",
+		"ctaEyebrow": "Oder die Schritte überspringen",
+		"ctaTitle": "Durchsuchen Sie das Register und bestellen Sie in wenigen Minuten einen vollständigen Unternehmensbericht."
+	}
+}

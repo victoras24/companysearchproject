@@ -6,6 +6,7 @@ describe("languageOfPath", () => {
 		expect(languageOfPath("/el")).toBe("el");
 		expect(languageOfPath("/el/cart")).toBe("el");
 		expect(languageOfPath("/ru/app/saved")).toBe("ru");
+		expect(languageOfPath("/de/company/1")).toBe("de");
 	});
 
 	it("is English without a prefix, or with a segment that only starts like one", () => {
@@ -20,6 +21,8 @@ describe("withoutLanguage", () => {
 	it("drops the prefix", () => {
 		expect(withoutLanguage("/el/cart")).toBe("/cart");
 		expect(withoutLanguage("/ru")).toBe("/");
+		expect(withoutLanguage("/de/blog")).toBe("/blog");
+		expect(withoutLanguage("/design")).toBe("/design");
 		expect(withoutLanguage("/cart")).toBe("/cart");
 		expect(withoutLanguage("/elephant")).toBe("/elephant");
 	});
@@ -65,7 +68,8 @@ describe("chooseStartLanguage", () => {
 	});
 
 	it("falls back to the browser's languages when nothing is saved", () => {
-		expect(at("/", { browser: ["de-DE", "ru-RU", "el"] })).toEqual({ language: "ru", redirect: "/ru" });
+		expect(at("/", { browser: ["fr-FR", "ru-RU", "el"] })).toEqual({ language: "ru", redirect: "/ru" });
+		expect(at("/", { browser: ["de-AT", "ru-RU"] })).toEqual({ language: "de", redirect: "/de" });
 		expect(at("/cart", { browser: ["el"] })).toEqual({ language: "el", redirect: "/el/cart" });
 	});
 
@@ -88,6 +92,7 @@ describe("headLinks", () => {
 			{ hreflang: "en", href: `${origin}/blog` },
 			{ hreflang: "el", href: `${origin}/el/blog` },
 			{ hreflang: "ru", href: `${origin}/ru/blog` },
+			{ hreflang: "de", href: `${origin}/de/blog` },
 			{ hreflang: "x-default", href: `${origin}/blog` },
 		]);
 	});

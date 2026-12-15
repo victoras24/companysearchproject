@@ -1,0 +1,8 @@
+{
+	"title": "Benachrichtigungs-E-Mails",
+	"working": "Ihre Benachrichtigungs-E-Mails werden abgeschaltet...",
+	"off": "Ihre Benachrichtigungs-E-Mails sind jetzt abgeschaltet.",
+	"offText": "Wir informieren Sie nicht mehr per E-Mail über Änderungen bei Ihren beobachteten Organisationen. Die Änderungen erscheinen weiterhin auf Ihrer Seite <tracking>Beobachtung</tracking>, und Sie können die E-Mails in Ihren <account>Kontoeinstellungen</account> wieder einschalten.",
+	"invalid": "Dieser Abmeldelink ist ungültig, daher wurde nichts geändert. Sie können die Benachrichtigungs-E-Mails in Ihren <account>Kontoeinstellungen</account> abschalten.",
+	"error": "Etwas ist schiefgelaufen, Ihre Benachrichtigungs-E-Mails sind weiterhin eingeschaltet."
+}

@@ -5,6 +5,7 @@ import common from "./locales/en/common.json";
 import home from "./locales/en/home.json";
 import {
 	chooseStartLanguage,
+	LANGUAGES,
 	DEFAULT_LANGUAGE,
 	isLanguage,
 	SAVED_LANGUAGE_KEY,
@@ -60,7 +61,7 @@ export async function startI18n(): Promise<Language> {
 		.init({
 			lng: start.language,
 			fallbackLng: DEFAULT_LANGUAGE,
-			supportedLngs: ["en", "el", "ru"],
+			supportedLngs: [...LANGUAGES],
 			resources: { en: englishResources },
 			partialBundledLanguages: true,
 			ns: [...STARTING_NAMESPACES],

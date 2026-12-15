@@ -70,7 +70,7 @@ function MovedTo({ to }: { to: string }) {
 }
 
 function AppRoutes() {
-	// Greek and Russian pages live under /el and /ru; inside the router every address is the English one.
+	// Greek, Russian and German pages live under /el, /ru and /de; inside the router every address is the English one.
 	const language = useLanguage();
 	return (
 		<BrowserRouter basename={basenameOf(language)}>

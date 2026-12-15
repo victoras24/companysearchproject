@@ -8,6 +8,7 @@ describe("formatDate", () => {
 		expect(formatDate(day, "en")).toBe("12 Oct 2026");
 		expect(formatDate(day, "el")).toBe("12 Οκτ 2026");
 		expect(formatDate(day, "ru")).toBe("12 окт. 2026 г.");
+		expect(formatDate(day, "de")).toBe("12. Okt. 2026");
 	});
 
 	it("takes the registry's date strings", () => {
@@ -33,6 +34,7 @@ describe("formatLongDate", () => {
 		expect(formatLongDate(day, "en")).toBe("12 October 2026");
 		expect(formatLongDate(day, "el")).toBe("12 Οκτωβρίου 2026");
 		expect(formatLongDate(day, "ru")).toBe("12 октября 2026 г.");
+		expect(formatLongDate(day, "de")).toBe("12. Oktober 2026");
 	});
 
 	it("is empty for no date or a bad one", () => {
@@ -46,5 +48,6 @@ describe("formatMoney", () => {
 		expect(formatMoney(39.99, "EUR", "en")).toBe("€39.99");
 		expect(formatMoney(39.99, "eur", "el")).toBe("39,99\u00a0€");
 		expect(formatMoney(39.99, "EUR", "ru")).toBe("39,99\u00a0€");
+		expect(formatMoney(39.99, "EUR", "de")).toBe("39,99\u00a0€");
 	});
 });

@@ -1,0 +1,152 @@
+{
+	"hero": {
+		"title": "Finden Sie jedes Unternehmen<br/>in Zypern.",
+		"lead": "Suchen Sie nach Unternehmensname oder Amtsträger. Kaufen Sie den vollständigen Unternehmensbericht als Gast.",
+		"try": "z. B.",
+		"tryExample": "Probieren Sie „{{example}}“",
+		"placeholder": "Unternehmensname oder Amtsträger",
+		"placeholderShort": "Unternehmen oder Amtsträger",
+		"inputLabel": "Unternehmen und Amtsträger suchen",
+		"clear": "Suche löschen",
+		"submit": "Suchen",
+		"companies": "Unternehmen",
+		"officials": "Amtsträger",
+		"regNo": "Reg.-Nr. {{number}}",
+		"inCart": "Im Warenkorb ✓",
+		"addReport": "Bericht hinzufügen",
+		"viewCompanies": "Unternehmen ansehen →",
+		"tooShort": "Geben Sie mindestens 3 Zeichen ein.",
+		"searching": "Suche läuft…",
+		"empty": "Keine Ergebnisse für „{{query}}“. Versuchen Sie einen anderen Suchbegriff oder passen Sie Ihre Filter an.",
+		"error": "Bei der Suche ist etwas schiefgelaufen.",
+		"retry": "Erneut versuchen",
+		"truncated": "Die ersten {{count}} Treffer werden angezeigt; verfeinern Sie Ihre Suche.",
+		"scrollDown": "Nach unten scrollen"
+	},
+	"story": {
+		"eyebrow": "Die Web-App · kostenloses Konto",
+		"title": "Von der Suche zum Signal.",
+		"steps": {
+			"search": {
+				"title": "Das ganze Register durchsuchen",
+				"body": "Nach Unternehmensname oder Amtsträger."
+			},
+			"save": {
+				"title": "Speichern, was zählt",
+				"body": "Ein Klick legt ein Unternehmen samt vollständigem Profil in Ihrem Konto ab."
+			},
+			"group": {
+				"title": "In Portfolios gruppieren",
+				"body": "Nach Mandant, Transaktion oder Beobachtungsliste ordnen. Ein Unternehmen kann in beliebig vielen Gruppen sein."
+			},
+			"track": {
+				"title": "Jede Änderung beobachten",
+				"body": "Einreichungen, Amtsträger, Status, eingetragene Adresse und Name, jede Nacht geprüft."
+			},
+			"alert": {
+				"title": "Als Erste davon erfahren",
+				"body": "Eine E-Mail, wenn sich etwas ändert. Nie über das, was schon da war."
+			}
+		},
+		"results": "4 Ergebnisse",
+		"save": "Speichern",
+		"saved": "Gespeichert",
+		"savedToast": "2 Unternehmen gespeichert",
+		"groups": "Gruppen",
+		"newGroup": "+ Neue Gruppe",
+		"groupName": "Beobachtungsliste Schifffahrt",
+		"groupA": "Due Diligence Q4",
+		"groupB": "Mandanten-Onboarding",
+		"companies_one": "{{count}} Unternehmen",
+		"companies_other": "{{count}} Unternehmen",
+		"savedHeading": "Gespeichert",
+		"added": "Hinzugefügt ",
+		"addToGroup": "Zur Gruppe hinzufügen",
+		"tracking": "Beobachtung",
+		"history": "Änderungsverlauf",
+		"change1": {
+			"title": "Direktor ernannt",
+			"detail": "Elena Charalambous",
+			"day": "12. Okt."
+		},
+		"change2": {
+			"title": "Eingetragene Adresse geändert",
+			"detail": "Limassol → Nikosia",
+			"day": "28. Sept."
+		},
+		"change3": {
+			"title": "Neue Einreichung: Jahresmeldung HE32",
+			"detail": "Stichtag 31. Dez. 2025",
+			"day": "03. Sept."
+		},
+		"now": "jetzt",
+		"emailTitle": "Änderung erkannt: Aegean Shipping Holdings Ltd",
+		"emailBody": "Eine neue Direktorin, Elena Charalambous, wurde am 12. Okt. 2026 ernannt.",
+		"viewChange": "Änderung ansehen",
+		"limassol": "Limassol",
+		"larnaca": "Larnaka",
+		"paphos": "Paphos"
+	},
+	"reports": {
+		"eyebrow": "Auf der Website · ohne Konto",
+		"title": "Ein Bericht. Alles, was erfasst ist.",
+		"lead": "Legen Sie Berichte für beliebig viele Unternehmen in den Warenkorb und bestellen Sie als Gast. Die Berichte kommen per E-Mail, in der Regel innerhalb eines Werktags.",
+		"name": "Vollständiger Unternehmensbericht",
+		"perCompany": "pro Unternehmen",
+		"contents": {
+			"officials": "Aktuelle Amtsträger und Gesellschafter",
+			"address": "Eingetragene Adresse und ihr Verlauf",
+			"names": "Frühere Namen und Änderungsverlauf",
+			"documents": "Unternehmensdokumente und Einreichungen",
+			"mortgages": "Hypothekeneinträge, sofern vorhanden"
+		},
+		"order": "Suchen, um einen Bericht zu bestellen",
+		"account": "Sie haben ein Konto? Ihre Berichte bleiben bei Ihren Bestellungen."
+	},
+	"plans": {
+		"eyebrow": "Tarife · Beobachtung",
+		"title": "Ein Unternehmen kostenlos beobachten.",
+		"titleAccent": "Erweitern, wenn Sie es brauchen.",
+		"lead": "Jeder Tarif enthält nächtliche Prüfungen und E-Mail-Benachrichtigungen. Kostenlos starten, keine Karte nötig.",
+		"popular": "Am beliebtesten",
+		"perMonth": "/ Monat",
+		"forever": "für immer",
+		"tracked_one": "beobachtetes Unternehmen",
+		"tracked_other": "beobachtete Unternehmen",
+		"freeLine": "Ihr eines Unternehmen bleibt dauerhaft. Keine Karte nötig.",
+		"noSwaps": "Keine Wechsel: Jeder Platz ist endgültig belegt.",
+		"swaps_one": "{{count}} Wechsel pro Monat, um Unternehmen auszutauschen.",
+		"swaps_other": "{{count}} Wechsel pro Monat, um Unternehmen auszutauschen.",
+		"createFree": "Kostenloses Konto erstellen",
+		"choose": "{{plan}} wählen"
+	},
+	"faq": {
+		"title": "Fragen und Antworten.",
+		"items": {
+			"current": {
+				"q": "Wie aktuell sind die Unternehmensinformationen?",
+				"a": "Unsere Datenbank wird wöchentlich mit dem offiziellen zyprischen Handelsregister abgeglichen, sodass Sie die aktuellsten verfügbaren Informationen erhalten."
+			},
+			"report": {
+				"q": "Was enthält der vollständige Unternehmensbericht?",
+				"a": "Aktuelle Gesellschafter und Adressen, alle Unternehmensdokumente, frühere Änderungen, frühere Namen, den Verlauf der eingetragenen Adresse und, sofern vorhanden, Hypothekeneinträge."
+			},
+			"delivery": {
+				"q": "Wie schnell werden Berichte geliefert?",
+				"a": "Berichte werden in der Regel innerhalb eines Werktags nach Ihrer Bestellung geliefert, mit einer Zusammenfassung unseres Rechercheteams."
+			},
+			"account": {
+				"q": "Brauche ich ein Konto, um einen Bericht zu kaufen?",
+				"a": "Nein. Bestellen Sie als Gast. Mit einem kostenlosen Konto können Sie Unternehmen speichern, in Gruppen ordnen und Änderungen mit E-Mail-Benachrichtigungen beobachten."
+			},
+			"api": {
+				"q": "Kann ich diese Daten in meine Systeme einbinden?",
+				"a": "Ja, ein API-Zugang ist verfügbar. Kontaktieren Sie uns für die technische Dokumentation und Hilfe bei der Einbindung."
+			}
+		}
+	},
+	"band": {
+		"title": "Die Überwachung findet in der Web-App statt.",
+		"lead": "Unternehmen speichern, gruppieren und beobachten, mit E-Mail-Benachrichtigungen. Kostenlos starten."
+	}
+}

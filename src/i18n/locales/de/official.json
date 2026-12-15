@@ -1,0 +1,18 @@
+{
+	"eyebrow": "Amtsträger",
+	"appearsIn_one": "Erscheint in {{count}} zyprischen Unternehmen",
+	"appearsIn_other": "Erscheint in {{count}} zyprischen Unternehmen",
+	"allCompanies": "Alle Unternehmen",
+	"nameOnly": "Unternehmen werden nur über den Namen zugeordnet. Wir können nicht bestätigen, dass Personen mit gleichem oder ähnlichem Namen dieselbe Person sind.",
+	"linked": "Verbundene Unternehmen",
+	"as": "Als {{position}}",
+	"filter": "Unternehmen filtern",
+	"addReport": "Bericht hinzufügen · {{price}}",
+	"none": "Keine zugehörigen Daten verfügbar",
+	"noMatch": "Keine Unternehmen entsprechen „{{text}}“.",
+	"track": {
+		"title": "Erfahren Sie, wenn sich ihre Unternehmen ändern",
+		"text": "Beobachten Sie eines dieser Unternehmen in der kostenlosen Web-App und erhalten Sie bei jeder Änderung eine E-Mail.",
+		"open": "Beobachtung öffnen"
+	}
+}

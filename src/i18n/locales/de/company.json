@@ -1,0 +1,115 @@
+{
+	"tabs": {
+		"overview": "Überblick",
+		"people": "Schlüsselpersonen",
+		"related": "Verbunden",
+		"tracking": "Beobachtung"
+	},
+	"locked": {
+		"address": "Adresse",
+		"country": "Land",
+		"appointed": "Ernannt",
+		"previousAddress": "Frühere Adresse"
+	},
+	"notFound": {
+		"title": "Unternehmen nicht gefunden",
+		"text": "Kein Unternehmen gefunden für {{typeCode}} {{registrationNo}}."
+	},
+	"error": "Beim Laden dieses Unternehmens ist etwas schiefgelaufen.",
+	"incorporatedOn": "Gegründet am {{date}}",
+	"info": {
+		"title": "Unternehmensinformationen",
+		"registrationNumber": "Registernummer",
+		"registrationDate": "Eintragungsdatum",
+		"type": "Rechtsform",
+		"status": "Status",
+		"activity": "Tätigkeit",
+		"certificate": "Bescheinigung der wirtschaftlichen Tätigkeit",
+		"address": "Eingetragene Adresse"
+	},
+	"officials_one": "Amtsträger",
+	"officials_other": "Amtsträger",
+	"relatedEntities": "Möglicherweise verbundene Einheiten",
+	"people": {
+		"title": "Schlüsselpersonen",
+		"lead": "Amtsträger und Schlüsselpersonen des Unternehmens.",
+		"none": "Keine Daten zu Amtsträgern verfügbar",
+		"inReport": "Adressen, Länder und Ernennungsdaten sind im vollständigen Unternehmensbericht enthalten.",
+		"order": "Bericht bestellen"
+	},
+	"related": {
+		"lead": "Unternehmen, in denen {{name}} ein Amt innehat.",
+		"position": "Amt: {{position}}",
+		"none": "Keine zugehörigen Daten verfügbar"
+	},
+	"report": {
+		"name": "Vollständiger Unternehmensbericht",
+		"perCompany": "pro Unternehmen",
+		"delivery": "Geliefert innerhalb eines Werktags, mit einer Zusammenfassung unseres Rechercheteams.",
+		"shareholders": "Aktuelle und frühere Gesellschafter mit Adressen",
+		"documents": "Vollständige Unternehmensdokumente und Einreichungen",
+		"history": "Frühere Änderungen, frühere Namen und Hypotheken",
+		"goToCheckout": "Im Warenkorb ✓ · Zur Kasse",
+		"order": "Vollständigen Unternehmensbericht bestellen",
+		"guest": "Als Gast bestellen · kein Konto nötig"
+	},
+	"teaser": {
+		"history": "Änderungsverlauf",
+		"sample": {
+			"director": {
+				"title": "Direktor ernannt",
+				"detail": "Elena Charalambous",
+				"day": "12. Okt."
+			},
+			"office": {
+				"title": "Eingetragener Sitz geändert",
+				"detail": "Nikosia → Limassol",
+				"day": "28. Sept."
+			},
+			"secretary": {
+				"title": "Sekretär zurückgetreten",
+				"detail": "Pafos Secretarial Ltd",
+				"day": "03. Sept."
+			},
+			"name": {
+				"title": "Name geändert",
+				"detail": "vorher Aegean Maritime Ltd",
+				"day": "14. Juli"
+			}
+		},
+		"title": "Erfahren Sie, wenn sich dieses Unternehmen ändert.",
+		"text": "Beobachten Sie Amtsträger, Adressen, Namen und Status, mit einer E-Mail bei jeder Änderung. Ihr erstes beobachtetes Unternehmen ist kostenlos.",
+		"logIn": "Ich habe bereits ein Konto"
+	},
+	"trackedPanel": {
+		"title": "Beobachtung",
+		"lead": "Einreichungen, offene Vorgänge und jede vom Register erfasste Änderung, jede Nacht geprüft.",
+		"paused": "Pausiert: Diese Organisation liegt über dem Limit Ihres Tarifs, daher wird sie nicht geprüft und die Angaben können veraltet sein. Siehe Ihre <tracking>Beobachtungsseite</tracking>.",
+		"failed": "Beim Laden der beobachteten Daten ist etwas schiefgelaufen.",
+		"retry": "Erneut versuchen",
+		"seeMore": "Siehe Ihre <tracking>Beobachtungsseite</tracking> und die <plans>Tarife</plans>.",
+		"signedOut": "Melden Sie sich an und beobachten Sie diese Organisation, um ihre Einreichungen, offenen Vorgänge und jede künftige Änderung zu sehen. Eine Organisation ist kostenlos.",
+		"pitch": "Beobachten Sie diese Organisation, um ihre Einreichungen, offenen Vorgänge und jede künftige Änderung zu sehen.",
+		"registryUnread": "{{check}}. Das Register konnte seitdem nicht gelesen werden.",
+		"fileUpdated": "Registerakte zuletzt aktualisiert",
+		"notShown": "Vom Register nicht angezeigt",
+		"changes": "Änderungen",
+		"noChanges": "Noch keine Änderungen erfasst.",
+		"pending": "Offene Vorgänge",
+		"none": "Keine.",
+		"service": "Vorgang",
+		"lodged": "Eingereicht",
+		"application": "Antrag",
+		"filings": "Einreichungen",
+		"form": "Formular",
+		"madeUpTo": "Stichtag",
+		"kind": {
+			"filing": "Einreichung",
+			"pending_service": "Offener Vorgang",
+			"status": "Status",
+			"official": "Amtsträger",
+			"address": "Adresse",
+			"name": "Name"
+		}
+	}
+}
