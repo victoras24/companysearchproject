@@ -35,21 +35,23 @@ const RECHECKS = 10;
 /**
  * A buyer coming back from the payment page. What happened is decided by the backend's answer
  * about the session in the URL, never by the URL's own claims. The cart is emptied when the
- * order turns out paid, and only then.
+ * order turns out paid, and only then. That is also when the purchase is reported to analytics.
  */
 export class ReturningSession {
 	@observable.ref accessor state: ReturnState = { status: "confirming", takingLong: false };
 
 	private readonly port: SessionPort;
 	private readonly emptyCart: () => void;
+	private readonly reportPurchase: (sessionId: string, reports: number) => void;
 	// Each resolve and dispose starts a new run; answers and timers of an earlier one are dropped.
 	private run = 0;
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private cartEmptied = false;
 
-	constructor(ports: { port: SessionPort; emptyCart: () => void }) {
+	constructor(ports: { port: SessionPort; emptyCart: () => void; reportPurchase: (sessionId: string, reports: number) => void }) {
 		this.port = ports.port;
 		this.emptyCart = ports.emptyCart;
+		this.reportPurchase = ports.reportPurchase;
 		makeObservable(this);
 	}
 
@@ -85,6 +87,8 @@ export class ReturningSession {
 			if (!this.cartEmptied) {
 				this.cartEmptied = true;
 				this.emptyCart();
+				// A fulfilled order was paid earlier: its buyer is reopening the page, not buying.
+				if (answer.status === "paid") this.reportPurchase(sessionId, answer.items.length);
 			}
 			this.setState({ status: "paid", items: answer.items, buyerEmail: answer.buyerEmail ?? null });
 		} else if (answer?.status !== "pending") {

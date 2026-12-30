@@ -27,8 +27,13 @@ function fakeApi(...answers: (SessionAnswer | null | Error)[]) {
 function setup(...answers: (SessionAnswer | null | Error)[]) {
 	const { api, port } = fakeApi(...answers);
 	const cart = { emptied: 0 };
-	const session = new ReturningSession({ port, emptyCart: () => cart.emptied++ });
-	return { session, api, cart };
+	const purchases: [string, number][] = [];
+	const session = new ReturningSession({
+		port,
+		emptyCart: () => cart.emptied++,
+		reportPurchase: (sessionId, reports) => purchases.push([sessionId, reports]),
+	});
+	return { session, api, cart, purchases };
 }
 
 const seconds = (n: number) => vi.advanceTimersByTimeAsync(n * 1000);
@@ -66,6 +71,30 @@ describe("ReturningSession", () => {
 
 			expect(session.state).toEqual({ status: "paid", items, buyerEmail });
 			expect(cart.emptied).toBe(1);
+		});
+	});
+
+	describe("reporting the purchase", () => {
+		it("happens once, with the number of reports, when the order turns out paid", async () => {
+			const { session, purchases } = setup(answer("pending"), answer("paid"));
+
+			session.resolve("?session_id=cs_test_1");
+			await settle();
+			expect(purchases).toEqual([]);
+
+			await seconds(2);
+			session.resolve("?session_id=cs_test_1");
+			await settle();
+			expect(purchases).toEqual([["cs_test_1", 2]]);
+		});
+
+		it("does not happen for an order already fulfilled, whose buyer is reopening the page", async () => {
+			const { session, purchases } = setup(answer("fulfilled"));
+
+			session.resolve("?session_id=cs_test_1");
+			await settle();
+
+			expect(purchases).toEqual([]);
 		});
 	});
 

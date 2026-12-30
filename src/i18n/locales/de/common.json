@@ -39,10 +39,11 @@
 	},
 	"cookies": {
 		"label": "Cookie-Einwilligung",
-		"text": "Wir nutzen notwendigen Speicher, um Sie angemeldet zu halten und Ihren Warenkorb zu merken. Mit Ihrer Erlaubnis nutzen wir außerdem Cookies von Google Analytics, um zu verstehen, wie die Website genutzt wird. Sie können dies jederzeit über „Cookie-Einstellungen“ in der Fußzeile ändern.",
+		"text": "Wir nutzen notwendigen Speicher, um Sie angemeldet zu halten und Ihren Warenkorb zu merken. Mit Ihrer Erlaubnis nutzen wir außerdem Cookies von Google Analytics, um zu verstehen, wie die Website genutzt wird, und Cookies von Google Ads, um zu sehen, welche unserer Anzeigen zu Bestellungen führen. Sie können dies jederzeit über „Cookie-Einstellungen“ in der Fußzeile ändern.",
 		"policy": "Cookie-Richtlinie",
-		"reject": "Ablehnen",
-		"accept": "Akzeptieren",
+		"reject": "Alle ablehnen",
+		"analyticsOnly": "Nur Analyse",
+		"accept": "Alle akzeptieren",
 		"settings": "Cookie-Einstellungen"
 	},
 	"notFound": {

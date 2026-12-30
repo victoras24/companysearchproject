@@ -39,10 +39,11 @@
 	},
 	"cookies": {
 		"label": "Cookie consent",
-		"text": "We use essential storage to keep you signed in and remember your cart. With your permission, we also use Google Analytics cookies to understand how the site is used. You can change this any time from \"Cookie settings\" in the footer.",
+		"text": "We use essential storage to keep you signed in and remember your cart. With your permission, we also use Google Analytics cookies to understand how the site is used, and Google Ads cookies to see which of our ads lead to orders. You can change this any time from \"Cookie settings\" in the footer.",
 		"policy": "Cookie policy",
-		"reject": "Reject",
-		"accept": "Accept",
+		"reject": "Reject all",
+		"analyticsOnly": "Analytics only",
+		"accept": "Accept all",
 		"settings": "Cookie settings"
 	},
 	"notFound": {

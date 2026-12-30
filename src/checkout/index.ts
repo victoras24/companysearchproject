@@ -1,5 +1,7 @@
 import { checkoutApi } from "@/api/checkoutApi";
 import { currentLanguage, formatMoney } from "@/i18n";
+import { consent, gtag } from "@/lib/consent";
+import { createPurchaseReporter } from "@/lib/purchase";
 import { Checkout, formatPrice } from "./Checkout";
 import { ReturningSession } from "./ReturningSession";
 
@@ -17,9 +19,16 @@ window.addEventListener("pageshow", (event) => {
 	if (event.persisted) checkout.reset();
 });
 
+const reportPurchase = createPurchaseReporter({
+	allowed: consent.analyticsAllowed,
+	price: checkoutApi.price,
+	// The return page's URL carries the session id, which must not reach Google.
+	send: (event) => gtag("event", "purchase", { ...event, page_location: location.origin + location.pathname }),
+});
+
 /** A buyer's return from the payment page; one per visit to the return page. */
 export const returningSession = (emptyCart: () => void) =>
-	new ReturningSession({ port: checkoutApi, emptyCart });
+	new ReturningSession({ port: checkoutApi, emptyCart, reportPurchase });
 
 /** What a report costs when the backend has not said yet, for text that cannot wait for it. */
 const usualPrice = () => formatMoney(39.99, "EUR", currentLanguage());

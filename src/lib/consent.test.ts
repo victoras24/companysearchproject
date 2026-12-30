@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createConsent, CONSENT_MAX_AGE_MS } from "./consent";
+import { createConsent, CONSENT_MAX_AGE_MS, type Granted } from "./consent";
 
 function setup(now = 1_000_000_000_000) {
 	const stored = new Map<string, string>();
@@ -11,9 +11,9 @@ function setup(now = 1_000_000_000_000) {
 		},
 		analyticsLoads: 0,
 		loadAnalytics: () => void ports.analyticsLoads++,
-		updates: [] as ("granted" | "denied")[],
-		updateConsent: (state: "granted" | "denied") => void ports.updates.push(state),
-		clearAnalyticsCookies: () => void cookies.push("cleared"),
+		updates: [] as Granted[],
+		updateConsent: (granted: Granted) => void ports.updates.push(granted),
+		clearCookies: (kind: "analytics" | "ads") => void cookies.push(kind),
 		now: () => now,
 	};
 	return { ports, stored, cookies, at: (time: number) => (now = time) };
@@ -37,17 +37,17 @@ describe("accepting analytics", () => {
 		const consent = createConsent(ports);
 		consent.start();
 
-		consent.choose(true);
+		consent.choose("analytics");
 
 		expect(ports.analyticsLoads).toBe(1);
-		expect(ports.updates).toEqual(["granted"]);
+		expect(ports.updates).toEqual([{ analytics: true, ads: false }]);
 		expect(consent.needsChoice()).toBe(false);
 		expect(consent.analyticsAllowed()).toBe(true);
 	});
 
 	it("is remembered on the next visit, which loads analytics without asking", () => {
 		const { ports } = setup();
-		createConsent(ports).choose(true);
+		createConsent(ports).choose("analytics");
 
 		const loads = { n: 0 };
 		const nextVisit = createConsent({ ...ports, loadAnalytics: () => void loads.n++ });
@@ -62,8 +62,8 @@ describe("accepting analytics", () => {
 		const consent = createConsent(ports);
 		consent.start();
 
-		consent.choose(true);
-		consent.choose(true);
+		consent.choose("analytics");
+		consent.choose("analytics");
 
 		expect(ports.analyticsLoads).toBe(1);
 	});
@@ -75,7 +75,7 @@ describe("rejecting analytics", () => {
 		const consent = createConsent(ports);
 		consent.start();
 
-		consent.choose(false);
+		consent.choose("none");
 
 		expect(ports.analyticsLoads).toBe(0);
 		expect(consent.needsChoice()).toBe(false);
@@ -84,7 +84,7 @@ describe("rejecting analytics", () => {
 
 	it("is remembered on the next visit", () => {
 		const { ports } = setup();
-		createConsent(ports).choose(false);
+		createConsent(ports).choose("none");
 
 		const nextVisit = createConsent(ports);
 		nextVisit.start();
@@ -98,12 +98,15 @@ describe("withdrawing consent after accepting", () => {
 	it("denies analytics and clears its cookies", () => {
 		const { ports, cookies } = setup();
 		const consent = createConsent(ports);
-		consent.choose(true);
+		consent.choose("analytics");
 
-		consent.choose(false);
+		consent.choose("none");
 
-		expect(ports.updates).toEqual(["granted", "denied"]);
-		expect(cookies).toEqual(["cleared"]);
+		expect(ports.updates).toEqual([
+			{ analytics: true, ads: false },
+			{ analytics: false, ads: false },
+		]);
+		expect(cookies).toEqual(["analytics", "ads"]);
 		expect(consent.analyticsAllowed()).toBe(false);
 	});
 });
@@ -111,7 +114,7 @@ describe("withdrawing consent after accepting", () => {
 describe("an old choice", () => {
 	it("is asked again once the choice is older than its max age", () => {
 		const { ports, at } = setup();
-		createConsent(ports).choose(true);
+		createConsent(ports).choose("analytics");
 
 		at(1_000_000_000_000 + CONSENT_MAX_AGE_MS + 1);
 		const loads = { n: 0 };
@@ -137,7 +140,7 @@ describe("cookie settings", () => {
 	it("can be reopened after a choice, and tells listeners", () => {
 		const { ports } = setup();
 		const consent = createConsent(ports);
-		consent.choose(false);
+		consent.choose("none");
 		let calls = 0;
 		consent.subscribe(() => calls++);
 
@@ -145,5 +148,65 @@ describe("cookie settings", () => {
 
 		expect(consent.needsChoice()).toBe(true);
 		expect(calls).toBe(1);
+	});
+});
+
+describe("advertising", () => {
+	it("is granted together with analytics when the visitor accepts all", () => {
+		const { ports } = setup();
+		const consent = createConsent(ports);
+
+		consent.choose("all");
+
+		expect(ports.updates).toEqual([{ analytics: true, ads: true }]);
+		expect(ports.analyticsLoads).toBe(1);
+	});
+
+	it("is remembered on the next visit", () => {
+		const { ports } = setup();
+		createConsent(ports).choose("all");
+		ports.updates = [];
+
+		const nextVisit = createConsent(ports);
+		nextVisit.start();
+
+		expect(ports.updates).toEqual([{ analytics: true, ads: true }]);
+		expect(nextVisit.needsChoice()).toBe(false);
+	});
+
+	it("can be withdrawn on its own, which clears only its cookies", () => {
+		const { ports, cookies } = setup();
+		const consent = createConsent(ports);
+		consent.choose("all");
+
+		consent.choose("analytics");
+
+		expect(ports.updates.at(-1)).toEqual({ analytics: true, ads: false });
+		expect(cookies).toEqual(["ads"]);
+		expect(consent.analyticsAllowed()).toBe(true);
+	});
+});
+
+describe("a choice made before advertising was asked about", () => {
+	it("keeps analytics on without advertising, and is asked again, when it was an accept", () => {
+		const { ports, stored } = setup();
+		stored.set("cookie-consent", JSON.stringify({ analytics: true, at: 1_000_000_000_000 }));
+
+		const consent = createConsent(ports);
+		consent.start();
+
+		expect(ports.updates).toEqual([{ analytics: true, ads: false }]);
+		expect(consent.needsChoice()).toBe(true);
+	});
+
+	it("still stands when it was a reject", () => {
+		const { ports, stored } = setup();
+		stored.set("cookie-consent", JSON.stringify({ analytics: false, at: 1_000_000_000_000 }));
+
+		const consent = createConsent(ports);
+		consent.start();
+
+		expect(ports.analyticsLoads).toBe(0);
+		expect(consent.needsChoice()).toBe(false);
 	});
 });

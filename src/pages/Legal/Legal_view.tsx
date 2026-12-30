@@ -148,7 +148,7 @@ function Cookies() {
 		<Section id="cookies" title="Cookies and similar storage">
 			<p className={first}>
 				Cookies and browser storage are small pieces of data a website keeps on your device. Some are needed for the
-				site to work; others help us understand how the site is used, and are set only if you allow them.
+				site to work; others help us understand how the site is used and whether our ads work, and are set only if you allow them.
 			</p>
 			<h3 className={h3}>Essential</h3>
 			<p className={next}>
@@ -168,7 +168,8 @@ function Cookies() {
 			<h3 className={h3}>Analytics (optional)</h3>
 			<p className={next}>
 				With your permission, we use Google Analytics to count visits and see which pages are used, so we can improve
-				the site. Google Analytics does not load at all until you accept. The data is processed by Google; see
+				the site. If you order a report, we also record the order's value and how many reports it has, but not your
+				email or the companies. Google Analytics does not load at all until you accept. The data is processed by Google; see
 				Google's{" "}
 				<a
 					href="https://policies.google.com/privacy"
@@ -186,10 +187,20 @@ function Cookies() {
 					["_ga_<id>", "Keeps track of the current visit. Kept for up to 2 years."],
 				]}
 			/>
+			<h3 className={h3}>Advertising (optional)</h3>
+			<p className={next}>
+				If you choose "Accept all", Google Ads can also tell us which of our ads led to a visit or an order. This shares
+				data about your visit with Google, which may set cookies on its own domains too. We don't use it to show you
+				ads based on your visits to this site.
+			</p>
+			<CookieTable
+				rows={[["_gcl_…", "Remembers that you came to the site from one of our Google ads. Kept for up to 90 days."]]}
+			/>
 			<h3 className={h3}>Your choice</h3>
 			<p className={next}>
-				When you first visit, we ask whether you accept analytics cookies. You can change your mind at any time: if you
-				withdraw consent, we turn analytics off and delete its cookies. You can also block or delete cookies in your
+				When you first visit, we ask whether you accept analytics cookies only, all optional cookies, or none. You can
+				change your mind at any time: if you withdraw consent, we turn off what you no longer allow and delete its
+				cookies from this site. You can also block or delete cookies in your
 				browser's settings. Payments are handled on Stripe's own pages, under Stripe's cookie policy.
 			</p>
 			<CookieSettingsLink className={`${primaryPill} mt-5 px-5 py-3 text-[15px]`} />

@@ -1,4 +1,5 @@
-// The visitor's cookie choice: Google Analytics loads only after they accept it.
+// The visitor's cookie choice: Google Analytics loads only after they accept it, and Google Ads
+// may measure its ads only if they accept that too.
 
 const KEY = "cookie-consent";
 const GA_ID = "G-YJFV1TS6W7";
@@ -6,13 +7,19 @@ const GA_ID = "G-YJFV1TS6W7";
 /** A choice is asked again after about a year. */
 export const CONSENT_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
-type Stored = { analytics: boolean; at: number };
+/** What the visitor allows: nothing optional, analytics, or analytics and measuring our ads. */
+export type Choice = "none" | "analytics" | "all";
+
+export type Granted = { analytics: boolean; ads: boolean };
+
+/** `ads` is missing from choices made before advertising was asked about. */
+type Stored = { analytics: boolean; ads?: boolean; at: number };
 
 export type ConsentPorts = {
 	storage: { getItem(key: string): string | null; setItem(key: string, value: string): void };
 	loadAnalytics(): void;
-	updateConsent(state: "granted" | "denied"): void;
-	clearAnalyticsCookies(): void;
+	updateConsent(granted: Granted): void;
+	clearCookies(kind: "analytics" | "ads"): void;
 	now(): number;
 };
 
@@ -36,8 +43,8 @@ export function createConsent(ports: ConsentPorts) {
 
 	const notify = () => listeners.forEach((listener) => listener());
 
-	const grant = () => {
-		ports.updateConsent("granted");
+	const grant = (ads: boolean) => {
+		ports.updateConsent({ analytics: true, ads });
 		if (!loaded) {
 			loaded = true;
 			ports.loadAnalytics();
@@ -47,22 +54,32 @@ export function createConsent(ports: ConsentPorts) {
 	return {
 		/** On page load: turns analytics on if the visitor already accepted it. */
 		start() {
-			if (read()?.analytics) grant();
+			const stored = read();
+			if (stored?.analytics) grant(stored.ads === true);
 		},
-		needsChoice: () => reopened || read() === null,
+		/** Also true for an accept from before advertising was asked about; a reject from then stands. */
+		needsChoice: () => {
+			const stored = read();
+			return reopened || stored === null || (stored.analytics && stored.ads === undefined);
+		},
 		analyticsAllowed: () => read()?.analytics === true,
-		choose(analytics: boolean) {
-			const before = read()?.analytics === true;
+		choose(choice: Choice) {
+			const before = read();
+			const analytics = choice !== "none";
+			const ads = choice === "all";
 			try {
-				ports.storage.setItem(KEY, JSON.stringify({ analytics, at: ports.now() } satisfies Stored));
+				ports.storage.setItem(KEY, JSON.stringify({ analytics, ads, at: ports.now() } satisfies Stored));
 			} catch {
 				// Storage can be blocked; the choice still applies to this visit.
 			}
 			reopened = false;
-			if (analytics) grant();
-			else if (before || loaded) {
-				ports.updateConsent("denied");
-				ports.clearAnalyticsCookies();
+			if (analytics) {
+				grant(ads);
+				if (before?.ads && !ads) ports.clearCookies("ads");
+			} else if (before?.analytics || loaded) {
+				ports.updateConsent({ analytics: false, ads: false });
+				ports.clearCookies("analytics");
+				ports.clearCookies("ads");
 			}
 			notify();
 		},
@@ -78,15 +95,15 @@ export function createConsent(ports: ConsentPorts) {
 }
 
 type Gtag = (...args: unknown[]) => void;
-const gtag: Gtag = (...args) => (window as unknown as { gtag?: Gtag }).gtag?.(...args);
+export const gtag: Gtag = (...args) => (window as unknown as { gtag?: Gtag }).gtag?.(...args);
 
-/** Deletes Google Analytics' _ga cookies on this domain and its parent. */
-function clearGaCookies() {
+/** Deletes the cookies Google sets here whose names start with `prefix`, on this domain and its parent. */
+function clearGoogleCookies(prefix: string) {
 	const host = location.hostname;
 	const domains = ["", host, "." + host.split(".").slice(-2).join(".")];
 	for (const cookie of document.cookie.split(";")) {
 		const name = cookie.split("=")[0].trim();
-		if (!name.startsWith("_ga")) continue;
+		if (!name.startsWith(prefix)) continue;
 		for (const domain of domains) {
 			document.cookie = `${name}=; Max-Age=0; path=/${domain ? "; domain=" + domain : ""}`;
 		}
@@ -105,7 +122,13 @@ export const consent = createConsent({
 		script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
 		document.head.appendChild(script);
 	},
-	updateConsent: (state) => gtag("consent", "update", { analytics_storage: state }),
-	clearAnalyticsCookies: clearGaCookies,
+	// ad_personalization stays denied: we measure our ads, and do not follow visitors with them.
+	updateConsent: ({ analytics, ads }) =>
+		gtag("consent", "update", {
+			analytics_storage: analytics ? "granted" : "denied",
+			ad_storage: ads ? "granted" : "denied",
+			ad_user_data: ads ? "granted" : "denied",
+		}),
+	clearCookies: (kind) => clearGoogleCookies(kind === "ads" ? "_gcl" : "_ga"),
 	now: () => Date.now(),
 });

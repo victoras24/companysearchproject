@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { consent } from "@/lib/consent";
 
-/** Asks every visitor once whether Google Analytics may set cookies. */
+/** Asks every visitor once whether Google Analytics may set cookies, and whether Google Ads may too. */
 export function CookieBanner() {
 	const open = useSyncExternalStore(consent.subscribe, consent.needsChoice);
 	const { t } = useTranslation();
@@ -26,12 +26,19 @@ export function CookieBanner() {
 			<div className="mt-4 flex flex-wrap justify-end gap-2.5">
 				<button
 					type="button"
-					onClick={() => consent.choose(false)}
+					onClick={() => consent.choose("none")}
 					className={`${button} border border-input bg-surface text-ink hover:border-border-strong`}
 				>
 					{t("cookies.reject")}
 				</button>
-				<button type="button" onClick={() => consent.choose(true)} className={`${button} bg-primary text-white hover:bg-primary-hover`}>
+				<button
+					type="button"
+					onClick={() => consent.choose("analytics")}
+					className={`${button} border border-input bg-surface text-ink hover:border-border-strong`}
+				>
+					{t("cookies.analyticsOnly")}
+				</button>
+				<button type="button" onClick={() => consent.choose("all")} className={`${button} bg-primary text-white hover:bg-primary-hover`}>
 					{t("cookies.accept")}
 				</button>
 			</div>
